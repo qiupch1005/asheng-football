@@ -1,0 +1,76 @@
+/* 启动页样式 */
+.launch-container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.launch-bg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #FFD700 0%, #FFC107 50%, #FFB300 100%);
+}
+
+.logo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+
+.logo-text {
+  font-size: 240rpx;
+  font-weight: 900;
+  color: #FFF8DC;
+  text-shadow:
+    4rpx 4rpx 0rpx #FF8C00,
+    8rpx 8rpx 0rpx rgba(255, 140, 0, 0.6),
+    12rpx 12rpx 0rpx rgba(255, 120, 0, 0.3),
+    0 16rpx 40rpx rgba(0, 0, 0, 0.4);
+  letter-spacing: 16rpx;
+}
+
+.logo-sub {
+  font-size: 48rpx;
+  font-weight: 600;
+  color: #FF8C00;
+  margin-top: -10rpx;
+  letter-spacing: 20rpx;
+  text-shadow: 2rpx 2rpx 4rpx rgba(0, 0, 0, 0.2);
+}
+
+.slogan-area {
+  position: relative;
+  z-index: 1;
+  margin-top: 60rpx;
+}
+
+.slogan-text {
+  font-size: 28rpx;
+  color: #8B6914;
+  letter-spacing: 6rpx;
+}
+
+.skip-btn {
+  position: absolute;
+  bottom: 120rpx;
+  right: 40rpx;
+  z-index: 2;
+  padding: 16rpx 36rpx;
+  background-color: rgba(0, 0, 0, 0.15);
+  border-radius: 30rpx;
+}
+
+.skip-text {
+  font-size: 26rpx;
+  color: rgba(139, 105, 20, 0.8);
+}

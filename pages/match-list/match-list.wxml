@@ -1,0 +1,94 @@
+﻿<!-- 比赛列表页 - Tab切换（未开赛/进行中/已完赛） -->
+<view class="match-list-page">
+  <!-- 顶部信息 -->
+  <view class="top-bar">
+    <text class="league-title">{{leagueName}}</text>
+    <view class="date-picker" bindtap="showDatePicker">
+      <text class="date-text">{{selectedDateLabel}}</text>
+    </view>
+  </view>
+
+  <!-- Tab 切换 -->
+  <view class="tabs">
+    <view
+      class="tab-item {{activeTab === 'upcoming' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="upcoming"
+    >
+      <text>未开赛</text>
+    </view>
+    <view
+      class="tab-item {{activeTab === 'live' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="live"
+    >
+      <text>进行中</text>
+    </view>
+    <view
+      class="tab-item {{activeTab === 'finished' ? 'active' : ''}}"
+      bindtap="switchTab"
+      data-tab="finished"
+    >
+      <text>已完赛</text>
+    </view>
+  </view>
+
+  <!-- 比赛列表 -->
+  <scroll-view
+    class="match-scroll"
+    scroll-y
+    enhanced
+    refresher-enabled
+    bindrefresherrefresh="onPullDownRefresh"
+    refresher-triggered="{{refreshing}}"
+  >
+    <view class="match-list">
+      <view
+        class="match-card"
+        wx:for="{{matches}}"
+        wx:key="id"
+        bindtap="goMatchDetail"
+        data-match="{{item}}"
+      >
+        <view class="card-header">
+          <text class="card-league">{{item.leagueName}}</text>
+          <view wx:if="{{item.isLive}}" class="live-dot"></view>
+          <text wx:if="{{item.isLive}}" class="live-text">{{item.minute}}'</text>
+        </view>
+        <view class="card-body">
+          <view class="team-col">
+            <image class="team-logo" src="{{item.homeLogo}}" mode="aspectFit" lazy-load />
+            <text class="team-name">{{item.homeName}}</text>
+          </view>
+          <view class="score-col">
+            <text class="score-text" wx:if="{{item.status >= 1}}">{{item.homeScore}} : {{item.awayScore}}</text>
+            <text class="score-text vs-text" wx:else>VS</text>
+          </view>
+          <view class="team-col">
+            <image class="team-logo" src="{{item.awayLogo}}" mode="aspectFit" lazy-load />
+            <text class="team-name">{{item.awayName}}</text>
+          </view>
+        </view>
+        <view class="card-footer">
+          <text class="match-time">{{item.matchTime}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{matches.length === 0 && !loading}}" class="empty-hint">
+      <text class="text-secondary">暂无比赛</text>
+    </view>
+
+    <view wx:if="{{loading}}" class="loading-hint">
+      <text class="text-secondary">加载中...</text>
+    </view>
+  </scroll-view>
+
+  <!-- 广告位 -->
+  <view wx:if="{{hasAd}}" class="ad-area"></view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+  </view>
+</view>

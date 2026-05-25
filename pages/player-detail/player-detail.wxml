@@ -1,0 +1,72 @@
+<!-- 人物详情页 -->
+<view class="page">
+  <!-- 人物头部信息 -->
+  <view class="detail-header">
+    <view class="avatar-wrap">
+      <image class="avatar" src="{{avatar}}" mode="aspectFill" />
+      <text wx:if="{{number}}" class="avatar-number">{{number}}</text>
+    </view>
+    <view class="header-info">
+      <text class="detail-name">{{name}}</text>
+      <view class="header-tags">
+        <text class="tag nationality-tag">{{nationality}}</text>
+        <text wx:if="{{position}}" class="tag position-tag">{{position}}</text>
+        <text wx:if="{{club}}" class="tag club-tag">{{club}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 加载状态 -->
+  <view wx:if="{{loading}}" class="loading-section">
+    <view class="loading-icon">
+      <view class="loading-dot"></view>
+      <view class="loading-dot delay1"></view>
+      <view class="loading-dot delay2"></view>
+    </view>
+    <text class="loading-text">AI 正在为你解读 {{name}} ...</text>
+  </view>
+
+  <!-- 错误状态 -->
+  <view wx:if="{{error}}" class="error-section">
+    <text class="error-text">{{error}}</text>
+  </view>
+
+  <!-- AI 生成内容 -->
+  <block wx:if="{{!loading && !error}}">
+    <!-- 趣味风评（置顶） -->
+    <view class="card fun-card" bindtap="toggleFun">
+      <view class="card-header">
+        <text class="card-icon">🎭</text>
+        <text class="card-title">趣味风评</text>
+        <text class="expand-arrow {{funExpanded ? 'expanded' : ''}}">▶</text>
+      </view>
+      <view wx:if="{{funExpanded}}" class="card-body">
+        <text class="card-content fun-content">{{funText}}</text>
+      </view>
+    </view>
+
+    <!-- 职业履历 -->
+    <view class="card career-card" bindtap="toggleCareer">
+      <view class="card-header">
+        <text class="card-icon">📋</text>
+        <text class="card-title">职业履历</text>
+        <text class="expand-arrow {{careerExpanded ? 'expanded' : ''}}">▶</text>
+      </view>
+      <view wx:if="{{careerExpanded}}" class="card-body">
+        <!-- 时间线 -->
+        <view class="career-timeline">
+          <view wx:for="{{careerTimeline}}" wx:key="index" class="timeline-item">
+            <view class="timeline-dot"></view>
+            <view class="timeline-content">{{item}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+  </block>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">AI 生成内容仅供参考娱乐，可能存在不准确之处。</text>
+  </view>
+</view>

@@ -1,0 +1,40 @@
+﻿<!-- 分类页 - 联赛网格 -->
+<view class="category-page">
+  <!-- 顶部 -->
+  <view class="page-header">
+    <text class="page-title">{{typeName}}</text>
+  </view>
+
+  <!-- 联赛网格 -->
+  <view class="league-grid">
+    <view
+      class="league-item"
+      wx:for="{{leagues}}"
+      wx:key="id"
+      bindtap="goMatchList"
+      data-league="{{item}}"
+    >
+      <view class="league-logo-wrap">
+        <image
+          class="league-logo"
+          src="{{item.logo || '/static/icons/default-league.png'}}"
+          mode="aspectFit"
+          lazy-load
+        />
+      </view>
+      <text class="league-name">{{item.name}}</text>
+    </view>
+  </view>
+
+  <view wx:if="{{leagues.length === 0}}" class="empty-hint">
+    <text class="text-secondary">暂无联赛数据</text>
+  </view>
+
+  <!-- 广告位 -->
+  <view wx:if="{{hasAd}}" class="ad-area"></view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+  </view>
+</view>

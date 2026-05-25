@@ -1,0 +1,47 @@
+{
+  "pages": [
+    "pages/launch/launch",
+    "pages/home/home",
+    "pages/category/category",
+    "pages/match-list/match-list",
+    "pages/match-detail/match-detail",
+    "pages/team-info/team-info",
+    "pages/player-info/player-info",
+    "pages/player-detail/player-detail",
+    "pages/stadium/stadium",
+    "pages/h2h/h2h",
+    "pages/strength/strength",
+    "pages/ai-predict/ai-predict",
+    "pages/data/data",
+    "pages/profile/profile"
+  ],
+  "tabBar": {
+    "color": "#AAAAAA",
+    "selectedColor": "#FFD700",
+    "backgroundColor": "#1a1a1a",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/data/data",
+        "text": "数据"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
+  },
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#1a1a1a",
+    "navigationBarTitleText": "A胜球赛",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#1a1a1a"
+  },
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

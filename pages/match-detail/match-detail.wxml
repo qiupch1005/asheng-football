@@ -1,0 +1,103 @@
+﻿<!--
+  对阵详情页 - 核心页面
+  顶部对阵信息 + 实时数据 + 功能菜单
+-->
+<view class="detail-page">
+  <!-- 对阵头部 -->
+  <view class="versus-header">
+    <view class="league-info">
+      <text class="league-name">{{match.leagueName}}</text>
+      <text class="match-status-tag {{match.statusClass}}">{{match.statusText}}</text>
+    </view>
+
+    <view class="versus-body">
+      <view class="team-side">
+        <image class="team-logo-large" src="{{match.homeLogo}}" mode="aspectFit" />
+        <text class="team-name-large">{{match.homeName}}</text>
+      </view>
+      <view class="score-center">
+        <text class="score-big">{{match.homeScore !== null ? match.homeScore : '-'}}</text>
+        <text class="score-colon">:</text>
+        <text class="score-big">{{match.awayScore !== null ? match.awayScore : '-'}}</text>
+        <text class="match-minute-text" wx:if="{{match.isLive}}">{{match.minute}}'</text>
+      </view>
+      <view class="team-side">
+        <image class="team-logo-large" src="{{match.awayLogo}}" mode="aspectFit" />
+        <text class="team-name-large">{{match.awayName}}</text>
+      </view>
+    </view>
+
+    <text class="match-time-text">{{match.matchTime}}</text>
+  </view>
+
+  <!-- 实时数据（进行中显示） -->
+  <view wx:if="{{match.isLive}}" class="live-events">
+    <view class="event-item" wx:for="{{liveEvents}}" wx:key="index">
+      <text class="event-time">{{item.minute}}'</text>
+      <text class="event-icon">{{item.icon}}</text>
+      <text class="event-text">{{item.text}}</text>
+    </view>
+    <view wx:if="{{liveEvents.length === 0}}" class="no-events">
+      <text class="text-secondary">暂无事件</text>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-grid">
+    <view class="menu-item" bindtap="goTeamInfo" data-team="home">
+      <view class="menu-icon-wrap">
+        <text class="menu-icon-text">足球</text>
+      </view>
+      <text class="menu-label">球队介绍</text>
+    </view>
+    <view class="menu-item" bindtap="goPlayerInfo">
+      <view class="menu-icon-wrap">
+        <text class="menu-icon-text">明星</text>
+      </view>
+      <text class="menu-label">球员介绍</text>
+    </view>
+    <view class="menu-item" bindtap="goStadium">
+      <view class="menu-icon-wrap">
+        <text class="menu-icon-text">球场</text>
+      </view>
+      <text class="menu-label">赛场简介</text>
+    </view>
+    <view class="menu-item" bindtap="goH2H">
+      <view class="menu-icon-wrap">
+        <text class="menu-icon-text">数据</text>
+      </view>
+      <text class="menu-label">历史交锋</text>
+    </view>
+    <view class="menu-item" bindtap="goStrength">
+      <view class="menu-icon-wrap">
+        <text class="menu-icon-text">走势</text>
+      </view>
+      <text class="menu-label">近期实力</text>
+    </view>
+    <view class="menu-item highlight" bindtap="goAIPredict">
+      <view class="menu-icon-wrap highlight-wrap">
+        <text class="menu-icon-text">AI</text>
+      </view>
+      <text class="menu-label">赛果预测</text>
+      <text class="menu-tag">AI推荐</text>
+    </view>
+  </view>
+
+  <!-- 关注/分享按钮 -->
+  <view class="action-row">
+    <view class="action-btn" bindtap="toggleFollow">
+      <text>{{isFollowed ? '已关注' : '关注'}}</text>
+    </view>
+    <button class="action-btn share-btn" open-type="share">
+      <text>分享</text>
+    </button>
+  </view>
+
+  <!-- 广告位 -->
+  <view wx:if="{{hasAd}}" class="ad-area"></view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+  </view>
+</view>

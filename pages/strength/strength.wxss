@@ -1,0 +1,247 @@
+/* pages/strength/strength.wxss - 近期实力对比页样式 */
+
+.page-strength {
+  min-height: 100vh;
+  background: #1a1a1a;
+  padding-bottom: 120rpx;
+}
+
+.page-header {
+  background: linear-gradient(135deg, #FFD700 0%, #FFA000 100%);
+  padding: 40rpx 32rpx 48rpx;
+  border-radius: 0 0 32rpx 32rpx;
+}
+
+.page-title {
+  display: block;
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.page-subtitle {
+  display: block;
+  font-size: 24rpx;
+  color: rgba(26, 26, 26, 0.6);
+  margin-top: 8rpx;
+}
+
+/* 数据对比表 */
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  padding: 32rpx 32rpx 16rpx;
+}
+
+.ai-title {
+  color: #FFD700;
+}
+
+.compare-table {
+  margin: 0 32rpx;
+  background: #2a2a2a;
+  border-radius: 24rpx;
+  padding: 24rpx 28rpx;
+}
+
+.compare-header {
+  display: flex;
+  align-items: center;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #3a3a3a;
+  margin-bottom: 16rpx;
+}
+
+.compare-header .compare-label {
+  width: 140rpx;
+  font-size: 22rpx;
+  color: #AAAAAA;
+}
+
+.compare-header .compare-team {
+  flex: 1;
+  text-align: center;
+  font-size: 24rpx;
+  color: #FFD700;
+  font-weight: 600;
+}
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
+.compare-row:last-child {
+  margin-bottom: 0;
+}
+
+.compare-label {
+  width: 140rpx;
+  font-size: 24rpx;
+  color: #CCCCCC;
+}
+
+.compare-bar-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.compare-value {
+  font-size: 24rpx;
+  color: #AAAAAA;
+  width: 100rpx;
+  text-align: center;
+}
+
+.compare-value.better {
+  color: #FFD700;
+  font-weight: 600;
+}
+
+.compare-bar-track {
+  flex: 1;
+  height: 16rpx;
+  background: #1a1a1a;
+  border-radius: 8rpx;
+  margin: 0 12rpx;
+  overflow: hidden;
+}
+
+.compare-bar-fill {
+  height: 100%;
+  border-radius: 8rpx;
+  transition: width 0.6s ease;
+}
+
+.compare-bar-fill.home {
+  background: linear-gradient(90deg, #FFD700, #FFA000);
+  float: right;
+}
+
+.compare-bar-fill.away {
+  background: linear-gradient(90deg, #00C853, #69F0AE);
+}
+
+/* 主客场表现卡片 */
+.home-away-cards {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 32rpx;
+}
+
+.ha-card {
+  flex: 1;
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+
+.ha-card.home-card {
+  background: #2a2a2a;
+  border-left: 6rpx solid #FFD700;
+}
+
+.ha-card.away-card {
+  background: #2a2a2a;
+  border-left: 6rpx solid #00C853;
+}
+
+.ha-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 16rpx;
+}
+
+.ha-record {
+  display: flex;
+  gap: 16rpx;
+  margin-bottom: 12rpx;
+}
+
+.ha-wins { font-size: 24rpx; color: #00C853; }
+.ha-draws { font-size: 24rpx; color: #FFD700; }
+.ha-losses { font-size: 24rpx; color: #FF1744; }
+
+.ha-rate {
+  font-size: 22rpx;
+  color: #AAAAAA;
+}
+
+/* AI 优劣势分析网格 */
+.ai-analysis-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20rpx;
+  padding: 0 32rpx;
+}
+
+.ai-analysis-card {
+  border-radius: 20rpx;
+  padding: 24rpx;
+}
+
+.ai-analysis-card.advantage {
+  background: rgba(0, 200, 83, 0.1);
+  border-left: 6rpx solid #00C853;
+}
+
+.ai-analysis-card.disadvantage {
+  background: rgba(255, 23, 68, 0.1);
+  border-left: 6rpx solid #FF1744;
+}
+
+.ai-card-title {
+  display: block;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  margin-bottom: 16rpx;
+}
+
+.ai-analysis-item {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.ai-analysis-item:last-child {
+  margin-bottom: 0;
+}
+
+.ai-item-dot {
+  font-size: 20rpx;
+  margin-right: 8rpx;
+  margin-top: 4rpx;
+  flex-shrink: 0;
+}
+
+.ai-analysis-card.advantage .ai-item-dot { color: #00C853; }
+.ai-analysis-card.disadvantage .ai-item-dot { color: #FF1744; }
+
+.ai-item-text {
+  font-size: 22rpx;
+  color: #CCCCCC;
+  line-height: 1.6;
+}
+
+/* AI 综合判断 */
+.ai-verdict-section {
+  margin: 32rpx 32rpx 0;
+}
+
+.ai-verdict-card {
+  background: #2a2a2a;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  border-left: 6rpx solid #FFD700;
+}
+
+.ai-verdict-text {
+  font-size: 26rpx;
+  color: #CCCCCC;
+  line-height: 1.8;
+}

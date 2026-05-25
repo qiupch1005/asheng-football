@@ -1,0 +1,61 @@
+﻿<view class="page-h2h">
+  <!-- 顶部标题 -->
+  <view class="page-header">
+    <text class="page-title">历史交锋</text>
+    <text class="page-subtitle">近10次交锋记录</text>
+  </view>
+
+  <!-- 胜平负统计条 -->
+  <view class="stats-bar-section">
+    <view class="stats-bar-row">
+      <view class="stats-label win">胜</view>
+      <view class="stats-bar-track">
+        <view class="stats-bar-fill win" style="width:{{winPercent}}%"></view>
+      </view>
+      <text class="stats-count">{{winCount}}场</text>
+    </view>
+    <view class="stats-bar-row">
+      <view class="stats-label draw">平</view>
+      <view class="stats-bar-track">
+        <view class="stats-bar-fill draw" style="width:{{drawPercent}}%"></view>
+      </view>
+      <text class="stats-count">{{drawCount}}场</text>
+    </view>
+    <view class="stats-bar-row">
+      <view class="stats-label lose">负</view>
+      <view class="stats-bar-track">
+        <view class="stats-bar-fill lose" style="width:{{losePercent}}%"></view>
+      </view>
+      <text class="stats-count">{{loseCount}}场</text>
+    </view>
+  </view>
+
+  <!-- 交锋记录列表 -->
+  <view class="section-title">交锋记录</view>
+  <view class="h2h-list">
+    <view class="h2h-item" wx:for="{{h2hList}}" wx:key="id" bindtap="onTapMatch" data-id="{{item.id}}">
+      <view class="h2h-date">{{item.date}}</view>
+      <view class="h2h-teams">
+        <text class="h2h-team {{item.homeWin ? 'win' : ''}}">{{item.homeTeam}}</text>
+        <text class="h2h-score">{{item.homeScore}} : {{item.awayScore}}</text>
+        <text class="h2h-team {{item.awayWin ? 'win' : ''}}">{{item.awayTeam}}</text>
+      </view>
+      <view class="h2h-league">{{item.league}}</view>
+    </view>
+    <view class="empty-state" wx:if="{{h2hList.length === 0}}">
+      <text class="empty-icon">暂无</text>
+      <text class="empty-text">暂无交锋记录</text>
+    </view>
+  </view>
+
+  <!-- AI总结 -->
+  <view class="ai-summary-section" wx:if="{{aiSummary}}">
+    <view class="section-title ai-title">AI 交锋总结</view>
+    <view class="ai-summary-card">
+      <text class="ai-summary-text">{{aiSummary}}</text>
+    </view>
+  </view>
+
+  <!-- 免责声明 -->
+  <disclaimer />
+</view>

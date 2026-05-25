@@ -1,0 +1,308 @@
+/* 球员介绍页样式 */
+
+/* 主教练卡片 */
+.coach-card {
+  cursor: pointer;
+}
+
+.coach-header {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.coach-avatar-wrap {
+  width: 100rpx;
+  height: 100rpx;
+  flex-shrink: 0;
+}
+
+.coach-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.coach-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.coach-name-wrap {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex-wrap: wrap;
+}
+
+.coach-name {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+.coach-nationality {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+  margin-top: 6rpx;
+}
+
+.coach-since {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  margin-top: 4rpx;
+}
+
+.coach-expand-icon {
+  font-size: 32rpx;
+  color: var(--color-text-secondary);
+  padding: 8rpx;
+}
+
+.coach-detail {
+  margin-top: 8rpx;
+}
+
+.coach-style-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.coach-style-label {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.coach-style-value {
+  font-size: 28rpx;
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+/* 区域标题 */
+.section {
+  margin-top: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+  padding: 0 24rpx;
+  margin-bottom: 16rpx;
+}
+
+/* 核心球员卡片 */
+.core-player-header {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.cp-avatar-wrap {
+  position: relative;
+  width: 88rpx;
+  height: 88rpx;
+  flex-shrink: 0;
+}
+
+.cp-avatar {
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.cp-number {
+  position: absolute;
+  bottom: -2rpx;
+  right: -2rpx;
+  width: 36rpx;
+  height: 36rpx;
+  line-height: 36rpx;
+  text-align: center;
+  background-color: var(--color-primary);
+  color: #1a1a1a;
+  font-size: 20rpx;
+  font-weight: bold;
+  border-radius: 50%;
+}
+
+.cp-name-wrap {
+  flex: 1;
+}
+
+.cp-name-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-wrap: wrap;
+}
+
+.cp-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.cp-nationality {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.cp-club {
+  font-size: 28rpx;
+  color: var(--color-primary);
+}
+
+.cp-position {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  margin-top: 6rpx;
+}
+
+.cp-value {
+  font-size: 28rpx;
+  color: var(--color-primary);
+  font-weight: bold;
+  margin-right: 16rpx;
+}
+
+.cp-stats {
+  display: flex;
+  justify-content: space-around;
+}
+
+.cp-stat-item {
+  text-align: center;
+}
+
+.cp-stat-value {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+.cp-stat-label {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+/* 停赛/伤病通用卡片 */
+.player-status-card {
+  border-left: 6rpx solid var(--color-danger);
+}
+
+.player-status-card.yellow-card {
+  border-left-color: var(--color-orange);
+}
+
+.player-status-header {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.ps-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.ps-position {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+.ps-no {
+  font-size: 26rpx;
+  color: var(--color-primary);
+  margin-left: auto;
+}
+
+.ps-reason {
+  font-size: 26rpx;
+  line-height: 1.6;
+}
+
+.ps-reason.red {
+  color: var(--color-danger);
+}
+
+.ps-reason.yellow {
+  color: var(--color-orange);
+}
+
+/* 伤病球员 */
+.injured-card {
+  border-left: 6rpx solid var(--color-text-secondary);
+  opacity: 0.75;
+}
+
+.ps-injury {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+}
+
+/* 全队名单 */
+.roster-header {
+  display: flex;
+  padding: 16rpx 8rpx 20rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.1);
+}
+
+.roster-header-no,
+.roster-header-name,
+.roster-header-pos,
+.roster-header-val,
+.roster-no,
+.roster-name,
+.roster-pos,
+.roster-val {
+  font-size: 26rpx;
+}
+
+.roster-header-no, .roster-no { width: 56rpx; text-align: center; }
+.roster-header-name, .roster-name { flex: 1; }
+.roster-header-pos, .roster-pos { width: 108rpx; text-align: center; }
+.roster-header-val, .roster-val { width: 120rpx; text-align: right; }
+
+.roster-header-no, .roster-header-name, .roster-header-pos, .roster-header-val {
+  color: var(--color-text-secondary);
+  font-weight: bold;
+}
+
+.roster-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 8rpx;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.04);
+}
+
+.roster-item:last-child {
+  border-bottom: none;
+}
+
+.roster-no { color: var(--color-text-secondary); }
+.roster-name { color: var(--color-text-primary); font-weight: 500; }
+.roster-pos { color: var(--color-text-secondary); }
+.roster-val { color: var(--color-primary); font-weight: 500; }
+
+/* 区分球员状态卡 */
+.player-status-card[data-type="red"] {
+  border-left: 6rpx solid var(--color-danger);
+}
+
+.player-status-card[data-type="yellow"] {
+  border-left: 6rpx solid var(--color-orange);
+}
+
+/* 免责声明 */
+.disclaimer { padding: 30rpx 24rpx; text-align: center; }
+.disclaimer-text { font-size: 22rpx; color: rgba(255,255,255,0.5); line-height: 1.6; }

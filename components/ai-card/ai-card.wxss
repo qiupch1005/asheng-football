@@ -1,0 +1,113 @@
+/* AI 分析卡片组件 */
+.ai-card {
+  background-color: #2a2a2a;
+  border-radius: 16rpx;
+  padding: 28rpx;
+  margin-bottom: 20rpx;
+}
+
+.ai-card.deepseek { border-left: 6rpx solid #4D96FF; }
+.ai-card.doubao { border-left: 6rpx solid #FF6B6B; }
+
+.ai-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24rpx;
+}
+
+.ai-model-badge {
+  display: flex;
+  align-items: center;
+}
+
+.ai-model-badge .ai-model-name {
+  margin-left: 12rpx;
+}
+
+.ai-model-name { font-size: 30rpx; font-weight: bold; color: #FFFFFF; }
+.ai-model-version { font-size: 22rpx; color: #AAAAAA; }
+
+/* 胜负预测条 */
+.predict-bars { margin-bottom: 24rpx; }
+
+.predict-bar-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.predict-bar-item text {
+  margin-right: 16rpx;
+}
+
+.predict-bar-item:last-child { margin-bottom: 0; }
+
+.bar-label {
+  font-size: 24rpx;
+  color: #AAAAAA;
+  min-width: 140rpx;
+}
+
+.bar-track {
+  flex: 1;
+  height: 24rpx;
+  background-color: #3a3a3a;
+  border-radius: 12rpx;
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 12rpx;
+}
+
+.win-fill { background: linear-gradient(90deg, #00C853, #69F0AE); }
+.draw-fill { background: linear-gradient(90deg, #FFD700, #FFE082); }
+.lose-fill { background: linear-gradient(90deg, #FF1744, #FF5252); }
+
+.bar-value {
+  font-size: 26rpx;
+  font-weight: bold;
+  min-width: 70rpx;
+  text-align: right;
+  margin-left: 16rpx;
+  margin-right: 0;
+}
+
+.win-value { color: #00C853; }
+.draw-value { color: #FFD700; }
+.lose-value { color: #FF1744; }
+
+/* 比分预测 */
+.score-predict {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  background-color: #3a3a3a;
+  border-radius: 12rpx;
+  margin-bottom: 20rpx;
+}
+
+.score-predict-label {
+  font-size: 26rpx;
+  color: #AAAAAA;
+}
+
+.score-predict-value {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #FFD700;
+}
+
+/* 分析文字 */
+.ai-analysis {
+  margin-bottom: 16rpx;
+}
+
+.analysis-text {
+  font-size: 26rpx;
+  color: #FFFFFF;
+  line-height: 1.8;
+}

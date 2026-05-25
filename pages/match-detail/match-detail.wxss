@@ -1,0 +1,214 @@
+/* 对阵详情页样式 */
+.versus-header {
+  background: linear-gradient(180deg, #2a2a2a 0%, var(--color-bg-dark) 100%);
+  padding: 20rpx 32rpx 40rpx;
+  text-align: center;
+}
+
+.league-info {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  margin-bottom: 30rpx;
+}
+
+.league-name {
+  font-size: 26rpx;
+  color: var(--color-text-secondary);
+}
+
+.match-status-tag {
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.match-status-tag.live { background-color: rgba(255, 23, 68, 0.2); color: var(--color-danger); }
+.match-status-tag.finished { background-color: rgba(255, 255, 255, 0.1); color: var(--color-text-secondary); }
+.match-status-tag.upcoming { background-color: rgba(255, 215, 0, 0.15); color: var(--color-primary); }
+
+.versus-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.team-side {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.team-logo-large {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  background-color: var(--color-bg-card);
+}
+
+.team-name-large {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.score-center {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  min-width: 160rpx;
+  justify-content: center;
+}
+
+.score-big {
+  font-size: 56rpx;
+  font-weight: 900;
+  color: var(--color-primary);
+}
+
+.score-colon {
+  font-size: 40rpx;
+  color: var(--color-text-secondary);
+  margin: 0 4rpx;
+}
+
+.match-minute-text {
+  position: absolute;
+  font-size: 24rpx;
+  color: var(--color-danger);
+  font-weight: bold;
+}
+
+.match-time-text {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+}
+
+/* 实时事件 */
+.live-events {
+  margin: 0 24rpx 20rpx;
+  background-color: var(--color-bg-card);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+}
+
+.event-item {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 12rpx 0;
+  border-bottom: 1rpx solid rgba(255, 255, 255, 0.05);
+}
+
+.event-item:last-child { border-bottom: none; }
+
+.event-time {
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  min-width: 60rpx;
+}
+
+.event-icon { font-size: 28rpx; }
+.event-text {
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+}
+
+.no-events {
+  text-align: center;
+  padding: 20rpx 0;
+}
+
+/* 功能菜单 */
+.menu-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  padding: 24rpx;
+}
+
+.menu-item {
+  background-color: var(--color-bg-card);
+  border-radius: 16rpx;
+  padding: 28rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  position: relative;
+}
+
+.menu-item:active { opacity: 0.7; }
+
+.menu-item.highlight {
+  border: 2rpx solid var(--color-primary);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 140, 0, 0.05));
+}
+
+.menu-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 50%;
+  background-color: var(--color-bg-card-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.menu-icon-wrap.highlight-wrap {
+  background-color: rgba(255, 215, 0, 0.15);
+}
+
+.menu-icon-text { font-size: 40rpx; }
+.menu-label {
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+}
+
+.menu-tag {
+  position: absolute;
+  top: 8rpx;
+  right: 8rpx;
+  font-size: 18rpx;
+  color: #1a1a1a;
+  background-color: var(--color-primary);
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-weight: bold;
+}
+
+/* 操作按钮 */
+.action-row {
+  display: flex;
+  gap: 20rpx;
+  padding: 24rpx;
+}
+
+.action-btn {
+  flex: 1;
+  text-align: center;
+  padding: 20rpx;
+  background-color: var(--color-bg-card);
+  border-radius: 12rpx;
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+}
+
+.action-btn:active { opacity: 0.7; }
+
+.share-btn {
+  border: none;
+  line-height: normal;
+  background-color: var(--color-bg-card);
+}
+
+.share-btn::after { border: none; }
+
+/* 其他 */
+.ad-area { margin: 0 24rpx 20rpx; min-height: 10rpx; }
+.disclaimer { padding: 30rpx 24rpx; text-align: center; }
+.disclaimer-text { font-size: 20rpx; color: var(--color-white-50); line-height: 1.6; }

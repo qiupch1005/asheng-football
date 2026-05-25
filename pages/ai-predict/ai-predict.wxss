@@ -1,0 +1,571 @@
+/* pages/ai-predict/ai-predict.wxss - AI赛果预测页样式 */
+
+.page-ai {
+  min-height: 100vh;
+  background: #1a1a1a;
+  padding-bottom: 120rpx;
+}
+
+/* 顶部免责声明（深橙色） */
+.ai-disclaimer {
+  background: linear-gradient(90deg, #E65100, #FF8F00);
+  padding: 20rpx 32rpx;
+  text-align: center;
+}
+
+.ai-disclaimer-text {
+  font-size: 22rpx;
+  color: #FFFFFF;
+  line-height: 1.8;
+  font-weight: 500;
+}
+
+/* 比赛标题 */
+.match-header {
+  padding: 32rpx 32rpx 16rpx;
+  text-align: center;
+}
+
+.match-title {
+  display: block;
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #FFD700;
+}
+
+.match-time {
+  display: block;
+  font-size: 24rpx;
+  color: #AAAAAA;
+  margin-top: 8rpx;
+}
+
+/* 区块通用 */
+.section-block {
+  margin: 24rpx 32rpx;
+  background: #2a2a2a;
+  border-radius: 24rpx;
+  padding: 28rpx;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  margin-bottom: 24rpx;
+}
+
+.section-icon {
+  font-size: 36rpx;
+  margin-right: 12rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+  flex: 1;
+}
+
+.section-badge {
+  font-size: 20rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 20rpx;
+  font-weight: 600;
+}
+
+.free-badge {
+  background: rgba(0, 200, 83, 0.2);
+  color: #00C853;
+}
+
+.premium-badge {
+  background: rgba(255, 215, 0, 0.2);
+  color: #FFD700;
+}
+
+.unlocked-badge {
+  background: rgba(0, 200, 83, 0.2);
+  color: #00C853;
+}
+
+/* 意见分歧提示 */
+.divergence-warn {
+  display: flex;
+  align-items: center;
+  background: rgba(255, 143, 0, 0.15);
+  border: 1rpx solid rgba(255, 143, 0, 0.3);
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+
+.divergence-icon {
+  font-size: 32rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.divergence-text {
+  font-size: 24rpx;
+  color: #FF8F00;
+  line-height: 1.6;
+  font-weight: 500;
+}
+
+/* 付费预览网格 */
+.premium-preview-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  margin-bottom: 28rpx;
+}
+
+.premium-preview-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #1a1a1a;
+  border-radius: 16rpx;
+  padding: 24rpx 12rpx;
+  border: 1rpx solid #3a3a3a;
+}
+
+.preview-icon {
+  font-size: 40rpx;
+  margin-bottom: 12rpx;
+}
+
+.preview-label {
+  font-size: 22rpx;
+  color: #AAAAAA;
+  text-align: center;
+}
+
+/* 解锁方式 */
+.unlock-section {
+  margin-top: 8rpx;
+}
+
+.unlock-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #FFD700;
+  margin-bottom: 20rpx;
+  text-align: center;
+}
+
+.unlock-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+}
+
+.unlock-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24rpx 12rpx;
+  border-radius: 20rpx;
+  border: 2rpx solid;
+  min-height: 140rpx;
+  height: 140rpx;
+  box-sizing: border-box;
+}
+
+/* 分享朋友圈按钮（普通view，不再是button） */
+.unlock-btn.share-free {
+  background: rgba(66, 133, 244, 0.1);
+  border-color: rgba(66, 133, 244, 0.3);
+}
+
+.unlock-btn.pay-once {
+  background: rgba(255, 215, 0, 0.1);
+  border-color: rgba(255, 215, 0, 0.3);
+}
+
+.unlock-btn.pay-month {
+  background: rgba(255, 215, 0, 0.15);
+  border-color: rgba(255, 215, 0, 0.5);
+}
+
+.unlock-btn.watch-video {
+  background: rgba(0, 200, 83, 0.1);
+  border-color: rgba(0, 200, 83, 0.3);
+}
+
+/* 重置 share-free 内部文字样式 */
+.unlock-btn.share-free .unlock-label {
+  color: #AAAAAA;
+  font-size: 22rpx;
+}
+
+.unlock-btn.disabled {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+.unlock-price {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #FFD700;
+  margin-bottom: 6rpx;
+}
+
+.unlock-icon {
+  font-size: 36rpx;
+  margin-bottom: 6rpx;
+}
+
+.unlock-label {
+  font-size: 22rpx;
+  color: #AAAAAA;
+}
+
+/* 合并预测卡片 */
+.merged-predict-card {
+  background: linear-gradient(135deg, #1a1a1a, #2a2a2a);
+  border: 2rpx solid #FFD700;
+  border-radius: 20rpx;
+  padding: 28rpx;
+  margin-bottom: 24rpx;
+}
+
+.merged-title {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #FFD700;
+  margin-bottom: 20rpx;
+}
+
+.merged-percent-row {
+  display: flex;
+  justify-content: space-around;
+  margin-bottom: 20rpx;
+}
+
+.merged-percent-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.merged-pct {
+  font-size: 44rpx;
+  font-weight: 700;
+}
+
+.merged-label {
+  font-size: 22rpx;
+  color: #AAAAAA;
+  margin-top: 4rpx;
+}
+
+.merged-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  margin-bottom: 16rpx;
+}
+
+.merged-score-label {
+  font-size: 26rpx;
+  color: #CCCCCC;
+}
+
+.merged-score-val {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #FFD700;
+}
+
+.merged-confidence {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+
+.confidence-label {
+  font-size: 24rpx;
+  color: #AAAAAA;
+}
+
+.confidence-stars {
+  font-size: 28rpx;
+}
+
+/* 详细内容卡片 */
+.detail-card {
+  background: #1a1a1a;
+  border-radius: 20rpx;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+  border-left: 6rpx solid #FFD700;
+}
+
+.detail-title {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #FFD700;
+  margin-bottom: 16rpx;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.detail-row:last-child {
+  margin-bottom: 0;
+}
+
+.detail-label {
+  font-size: 24rpx;
+  color: #AAAAAA;
+}
+
+.detail-value {
+  font-size: 24rpx;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.detail-value.risk {
+  color: #FF1744;
+}
+
+/* 阵容分析 */
+.lineup-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12rpx;
+}
+
+.lineup-label {
+  font-size: 24rpx;
+  color: #AAAAAA;
+}
+
+.lineup-value {
+  font-size: 24rpx;
+  color: #FFFFFF;
+}
+
+.lineup-note {
+  background: #2a2a2a;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-top: 8rpx;
+}
+
+.lineup-note-text {
+  font-size: 22rpx;
+  color: #CCCCCC;
+  line-height: 1.8;
+}
+
+.suspension-note {
+  display: flex;
+  align-items: flex-start;
+  background: rgba(255, 23, 68, 0.1);
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-top: 12rpx;
+  border-left: 4rpx solid #FF1744;
+}
+
+.suspension-icon {
+  font-size: 28rpx;
+  margin-right: 8rpx;
+  flex-shrink: 0;
+}
+
+.suspension-text {
+  font-size: 22rpx;
+  color: #FF8A80;
+  line-height: 1.6;
+}
+
+/* 战术分析 */
+.tactic-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.tactic-team {
+  font-size: 24rpx;
+  color: #AAAAAA;
+  width: 160rpx;
+}
+
+.tactic-val {
+  font-size: 24rpx;
+  color: #FFFFFF;
+  flex: 1;
+  text-align: right;
+}
+
+.tactic-analysis {
+  background: #2a2a2a;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-top: 8rpx;
+}
+
+.tactic-analysis-text {
+  font-size: 22rpx;
+  color: #CCCCCC;
+  line-height: 1.8;
+}
+
+/* 关键球员 */
+.key-player {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 16rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid #3a3a3a;
+}
+
+.key-player:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.kp-name {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #FFD700;
+  margin-bottom: 6rpx;
+}
+
+.kp-note {
+  font-size: 22rpx;
+  color: #AAAAAA;
+  line-height: 1.6;
+}
+
+/* 换人分析 */
+.substitution-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12rpx;
+}
+
+.sub-label {
+  font-size: 24rpx;
+  color: #AAAAAA;
+  width: 200rpx;
+}
+
+.sub-val {
+  font-size: 24rpx;
+  color: #FFFFFF;
+  flex: 1;
+  text-align: right;
+}
+
+.substitution-analysis {
+  background: #2a2a2a;
+  border-radius: 12rpx;
+  padding: 16rpx;
+  margin-top: 8rpx;
+}
+
+.sub-analysis-text {
+  font-size: 22rpx;
+  color: #CCCCCC;
+  line-height: 1.8;
+}
+
+/* ===== 分享朋友圈引导弹窗 ===== */
+.share-guide-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  z-index: 999;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  padding-top: 40rpx;
+  padding-right: 40rpx;
+}
+
+.share-guide-popup {
+  position: relative;
+  width: 560rpx;
+  background: linear-gradient(135deg, #2a2a2a, #1a1a1a);
+  border-radius: 24rpx;
+  border: 2rpx solid rgba(66, 133, 244, 0.4);
+  padding: 40rpx;
+  margin-top: 60rpx;
+  margin-right: 20rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.5);
+}
+
+.share-guide-arrow {
+  position: absolute;
+  top: -20rpx;
+  right: 60rpx;
+  width: 0;
+  height: 0;
+  border-left: 16rpx solid transparent;
+  border-right: 16rpx solid transparent;
+  border-bottom: 20rpx solid rgba(66, 133, 244, 0.4);
+}
+
+.share-guide-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+  margin-bottom: 32rpx;
+}
+
+.share-guide-step1 {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #FFFFFF;
+}
+
+.share-guide-step2 {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #FFD700;
+}
+
+.share-guide-note {
+  font-size: 22rpx;
+  color: #AAAAAA;
+  margin-top: 8rpx;
+}
+
+.share-guide-close {
+  text-align: center;
+  padding: 20rpx;
+  background: rgba(66, 133, 244, 0.15);
+  border-radius: 16rpx;
+  border: 1rpx solid rgba(66, 133, 244, 0.3);
+}
+
+.share-guide-close-text {
+  font-size: 28rpx;
+  color: #4285F4;
+  font-weight: 600;
+}

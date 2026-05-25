@@ -1,0 +1,48 @@
+<!--
+  AI 分析卡片组件
+  展示某个 AI 模型的预测结果
+-->
+<view class="ai-card {{modelClass}}">
+  <view class="ai-card-header">
+    <view class="ai-model-badge">
+      <text class="ai-model-name">{{modelName}}</text>
+    </view>
+    <text class="ai-model-version">{{modelVersion}}</text>
+  </view>
+
+  <!-- 胜负预测 -->
+  <view class="predict-bars">
+    <view class="predict-bar-item">
+      <text class="bar-label">{{homeName}} 胜</text>
+      <view class="bar-track">
+        <view class="bar-fill win-fill" style="width: {{winPercent}}%"></view>
+      </view>
+      <text class="bar-value win-value">{{winPercent}}%</text>
+    </view>
+    <view class="predict-bar-item">
+      <text class="bar-label">平局</text>
+      <view class="bar-track">
+        <view class="bar-fill draw-fill" style="width: {{drawPercent}}%"></view>
+      </view>
+      <text class="bar-value draw-value">{{drawPercent}}%</text>
+    </view>
+    <view class="predict-bar-item">
+      <text class="bar-label">{{awayName}} 胜</text>
+      <view class="bar-track">
+        <view class="bar-fill lose-fill" style="width: {{losePercent}}%"></view>
+      </view>
+      <text class="bar-value lose-value">{{losePercent}}%</text>
+    </view>
+  </view>
+
+  <!-- 比分预测 -->
+  <view class="score-predict">
+    <text class="score-predict-label">比分预测</text>
+    <text class="score-predict-value">{{scorePred}}</text>
+  </view>
+
+  <!-- 分析文字 -->
+  <view class="ai-analysis" wx:if="{{analysisText}}">
+    <text class="analysis-text">{{analysisText}}</text>
+  </view>
+</view>

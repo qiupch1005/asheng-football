@@ -1,0 +1,125 @@
+<!--
+  数据 Tab 页
+  联赛选择 + 积分榜/射手榜/赛程表/球队数据
+-->
+<view class="data-page">
+  <!-- 联赛选择器（横向滑动） -->
+  <scroll-view class="league-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="league-tabs">
+      <view
+        class="league-tab {{item.id === activeLeague ? 'active' : ''}}"
+        wx:for="{{leagues}}"
+        wx:key="id"
+        bindtap="selectLeague"
+        data-league="{{item}}"
+      >
+        <text>{{item.name}}</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 子 Tab -->
+  <view class="sub-tabs">
+    <view
+      class="sub-tab {{activeSubTab === 'schedule' ? 'active' : ''}}"
+      bindtap="switchSubTab"
+      data-tab="schedule"
+    >赛程表</view>
+    <view
+      class="sub-tab {{activeSubTab === 'standing' ? 'active' : ''}}"
+      bindtap="switchSubTab"
+      data-tab="standing"
+    >积分榜</view>
+    <view
+      class="sub-tab {{activeSubTab === 'scorers' ? 'active' : ''}}"
+      bindtap="switchSubTab"
+      data-tab="scorers"
+    >射手榜</view>
+  </view>
+
+  <!-- 赛程 -->
+  <view wx:if="{{activeSubTab === 'schedule'}}" class="tab-content">
+    <view class="schedule-section">
+      <text class="schedule-section-title">未开赛</text>
+      <view class="schedule-list">
+        <view class="schedule-match" wx:for="{{upcomingMatches}}" wx:key="id">
+          <text class="schedule-stage">{{item.stage}}</text>
+          <text class="schedule-time">{{item.time}}</text>
+          <text class="schedule-team">{{item.home}}</text>
+          <text class="schedule-vs">VS</text>
+          <text class="schedule-team">{{item.away}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="schedule-section">
+      <text class="schedule-section-title">已完赛</text>
+      <view class="schedule-list">
+        <view class="schedule-match finished" wx:for="{{finishedMatches}}" wx:key="id">
+          <text class="schedule-stage">{{item.stage}}</text>
+          <text class="schedule-time">{{item.time}}</text>
+          <text class="schedule-team">{{item.home}}</text>
+          <text class="schedule-score">{{item.homeScore}} : {{item.awayScore}}</text>
+          <text class="schedule-team">{{item.away}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 积分榜 -->
+  <view wx:if="{{activeSubTab === 'standing'}}" class="tab-content">
+    <view class="standing-table">
+      <view class="standing-header">
+        <text class="col-rank">#</text>
+        <text class="col-team">球队</text>
+        <text class="col-small">场</text>
+        <text class="col-small">胜</text>
+        <text class="col-small">平</text>
+        <text class="col-small">负</text>
+        <text class="col-small">进</text>
+        <text class="col-small">失</text>
+        <text class="col-pts">积分</text>
+      </view>
+      <view
+        class="standing-row"
+        wx:for="{{standings}}"
+        wx:key="rank"
+      >
+        <view class="col-rank">
+          <view class="rank-badge {{item.zone}}">{{item.rank}}</view>
+        </view>
+        <text class="col-team">{{item.name}}</text>
+        <text class="col-small">{{item.played}}</text>
+        <text class="col-small text-success">{{item.wins}}</text>
+        <text class="col-small">{{item.draws}}</text>
+        <text class="col-small text-danger">{{item.losses}}</text>
+        <text class="col-small">{{item.goalsFor}}</text>
+        <text class="col-small">{{item.goalsAgainst}}</text>
+        <text class="col-pts text-bold text-primary">{{item.points}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 射手榜 -->
+  <view wx:if="{{activeSubTab === 'scorers'}}" class="tab-content">
+    <view class="scorer-list">
+      <view class="scorer-item" wx:for="{{scorers}}" wx:key="rank">
+        <view class="scorer-rank">{{item.rank}}</view>
+        <view class="scorer-info">
+          <text class="scorer-name">{{item.name}}</text>
+          <text class="scorer-team">{{item.team}}</text>
+        </view>
+        <view class="scorer-stats">
+          <text class="scorer-goals">{{item.goals}}</text>
+          <text class="scorer-label">进球</text>
+        </view>
+        <view class="scorer-stats">
+          <text class="scorer-assists">{{item.assists}}</text>
+          <text class="scorer-label">助攻</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 广告位 -->
+  <view wx:if="{{hasAd}}" class="ad-area"></view>
+</view>

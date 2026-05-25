@@ -1,0 +1,132 @@
+﻿<!-- 球员介绍页 -->
+<view class="page">
+  <!-- 主教练卡片 -->
+  <view class="card coach-card" bindtap="goCoachDetail">
+      <view class="coach-header">
+      <view class="coach-avatar-wrap">
+        <image class="coach-avatar" src="{{coach.avatar}}" mode="aspectFill" />
+      </view>
+      <view class="coach-info">
+        <view class="coach-name-wrap">
+          <text class="coach-name">{{coach.name}}</text>
+          <text class="coach-nationality">{{coach.nationality}}</text>
+        </view>
+        <text class="coach-since">上任时间：{{coach.since}}</text>
+      </view>
+    </view>
+    <view class="coach-detail">
+      <view class="divider"></view>
+      <view class="coach-style-wrap">
+        <text class="coach-style-label">执教风格</text>
+        <text class="coach-style-value">{{coach.style}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 核心球员卡片列表 -->
+  <view class="section">
+    <view class="section-title">核心球员</view>
+    <view
+      class="card core-player-card"
+      wx:key="number"
+      wx:for="{{corePlayers}}"
+      bindtap="goPlayerDetail"
+      data-player="{{item}}"
+    >
+      <view class="core-player-header">
+        <view class="cp-avatar-wrap">
+          <image class="cp-avatar" src="{{item.avatar}}" mode="aspectFill" />
+          <text class="cp-number">{{item.number}}</text>
+        </view>
+        <view class="cp-name-wrap">
+          <view class="cp-name-row">
+            <text class="cp-name">{{item.name}}</text>
+            <text class="cp-nationality">{{item.nationality}}</text>
+            <text class="cp-club">{{item.club}}</text>
+          </view>
+          <text class="cp-position">{{item.position}}</text>
+        </view>
+        <text class="cp-value">{{item.marketValue}}</text>
+      </view>
+      <view class="divider"></view>
+      <view class="cp-stats">
+        <view class="cp-stat-item">
+          <text class="cp-stat-value">{{item.goals}}</text>
+          <text class="cp-stat-label">进球</text>
+        </view>
+        <view class="cp-stat-item">
+          <text class="cp-stat-value">{{item.assists}}</text>
+          <text class="cp-stat-label">助攻</text>
+        </view>
+        <view class="cp-stat-item">
+          <text class="cp-stat-value">{{item.appearances}}</text>
+          <text class="cp-stat-label">出场</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 停赛球员区域 -->
+  <view wx:if="{{suspendedPlayers.length > 0}}" class="section">
+    <view class="section-title">停赛球员</view>
+    <view
+      class="card player-status-card"
+      wx:for="{{suspendedPlayers}}"
+      wx:key="number"
+    >
+      <view class="player-status-header">
+        <text class="ps-name">{{item.name}}</text>
+        <text class="ps-position">{{item.position}}</text>
+        <text class="ps-no">#{{item.number}}</text>
+      </view>
+      <view class="divider"></view>
+      <text class="ps-reason {{item.type}}">{{item.typeLabel}}：{{item.reason}}</text>
+    </view>
+  </view>
+
+  <!-- 伤病球员区域 -->
+  <view wx:if="{{injuredPlayers.length > 0}}" class="section">
+    <view class="section-title">伤病球员</view>
+    <view
+      class="card player-status-card injured-card"
+      wx:for="{{injuredPlayers}}"
+      wx:key="number"
+    >
+      <view class="player-status-header">
+        <text class="ps-name">{{item.name}}</text>
+        <text class="ps-position">{{item.position}}</text>
+        <text class="ps-no">#{{item.number}}</text>
+      </view>
+      <view class="divider"></view>
+      <text class="ps-injury">伤病：{{item.injury}} | 预计缺阵：{{item.absent}}</text>
+    </view>
+  </view>
+
+  <!-- 全队名单（按身价排序） -->
+  <view class="section">
+    <view class="section-title">全队名单（按身价排序）</view>
+    <view class="card">
+      <view class="roster-header">
+        <text class="roster-header-no">#</text>
+        <text class="roster-header-name">球员</text>
+        <text class="roster-header-pos">位置</text>
+        <text class="roster-header-val">身价</text>
+      </view>
+      <view
+        class="roster-item"
+        wx:for="{{fullRoster}}"
+        wx:key="number"
+      >
+        <text class="roster-no">{{item.number}}</text>
+        <text class="roster-name">{{item.name}}</text>
+        <text class="roster-pos">{{item.position}}</text>
+        <text class="roster-val">{{item.marketValueText}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+  </view>
+</view>

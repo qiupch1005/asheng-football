@@ -1,0 +1,64 @@
+﻿<!--
+  我的 Tab 页
+  个人信息 + 关注 + 订阅提醒 + 购买记录 + 设置
+-->
+<view class="profile-page">
+  <!-- 用户信息区 -->
+  <view class="user-card">
+    <view class="user-avatar-wrap">
+      <image class="user-avatar" src="{{userInfo.avatarUrl || '/static/icons/default-avatar.png'}}" mode="aspectFill" />
+    </view>
+    <view class="user-info">
+      <text class="user-nickname">{{userInfo.nickName || '未登录'}}</text>
+      <view wx:if="{{isVip}}" class="vip-badge">
+        <text>会员 有效期至 {{vipExpireText}}</text>
+      </view>
+      <text wx:else class="text-secondary" style="font-size: 24rpx;">普通用户</text>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section">
+    <view class="menu-item-row" bindtap="goMyFollows">
+      <text class="menu-icon-text">[已关注]</text>
+      <text class="menu-row-label">我的关注</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item-row" bindtap="goSubscribe">
+      <text class="menu-icon-text">订阅</text>
+      <text class="menu-row-label">订阅提醒</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item-row" bindtap="goPurchaseHistory">
+      <text class="menu-icon-text">购买</text>
+      <text class="menu-row-label">购买记录</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item-row" bindtap="goVipCenter">
+      <text class="menu-icon-text">VIP</text>
+      <text class="menu-row-label">会员中心</text>
+      <text wx:if="{{!isVip}}" class="vip-try">开通</text>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 其他 -->
+  <view class="menu-section">
+    <view class="menu-item-row" bindtap="goFeedback">
+      <text class="menu-icon-text">反馈</text>
+      <text class="menu-row-label">意见反馈</text>
+      <text class="menu-arrow">></text>
+    </view>
+    <view class="menu-item-row" bindtap="goAbout">
+      <text class="menu-icon-text">关于</text>
+      <text class="menu-row-label">关于我们</text>
+      <text class="menu-arrow">></text>
+    </view>
+  </view>
+
+  <!-- 底部版本信息 -->
+  <view class="footer-info">
+    <text class="footer-text">A胜球赛 v1.0.0</text>
+    <text class="footer-text disclaimer-text-small">本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁违法赌博。</text>
+  </view>
+</view>

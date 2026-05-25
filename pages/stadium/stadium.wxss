@@ -1,0 +1,108 @@
+/* 赛场简介页样式 */
+
+/* 头图区域 */
+.stadium-hero {
+  position: relative;
+  width: 100%;
+  height: 400rpx;
+  overflow: hidden;
+}
+
+.stadium-hero-img {
+  width: 100%;
+  height: 100%;
+  background-color: var(--color-bg-card);
+}
+
+.stadium-hero-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 40rpx 32rpx 32rpx;
+  background: linear-gradient(transparent, rgba(26, 26, 26, 0.9));
+}
+
+.stadium-name {
+  display: block;
+  font-size: 40rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+  margin-bottom: 8rpx;
+}
+
+.stadium-nickname {
+  font-size: 26rpx;
+  color: var(--color-text-primary);
+}
+
+/* 卡片标题 */
+.card-title {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+  margin-bottom: 20rpx;
+}
+
+/* 球场信息网格 */
+.stadium-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.stadium-info-item {
+  width: 50%;
+  padding: 12rpx 0;
+}
+
+.stadium-info-item.full-width {
+  width: 100%;
+}
+
+.si-label {
+  display: block;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  margin-bottom: 6rpx;
+}
+
+.si-value {
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* 天气卡片 */
+.weather-grid {
+  display: flex;
+  justify-content: space-around;
+}
+
+.weather-item {
+  text-align: center;
+}
+
+.weather-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+.weather-label {
+  font-size: 22rpx;
+  color: var(--color-text-secondary);
+  margin-top: 6rpx;
+}
+
+/* AI 氛围描述 */
+.atmosphere-text {
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  line-height: 1.8;
+}
+
+/* 免责声明 */
+.disclaimer { padding: 30rpx 24rpx; text-align: center; }
+.disclaimer-text { font-size: 20rpx; color: rgba(255,255,255,0.5); line-height: 1.6; }

@@ -1,0 +1,117 @@
+<!--
+  首页 - A胜球赛
+  今日热门 + 球类分类 + 广告位
+-->
+<view class="home-page">
+  <!-- 顶部 Logo 区域 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="brand-name">A胜</text>
+      <text class="brand-sub">球赛</text>
+    </view>
+  </view>
+
+  <!-- 赛事搜索 -->
+  <view class="search-section">
+    <view class="search-box">
+      <text class="search-icon">🔍</text>
+      <input
+        class="search-input"
+        type="text"
+        placeholder="搜索赛事、球队..."
+        value="{{searchKeyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+        bindconfirm="onSearchConfirm"
+      />
+      <text wx:if="{{searchKeyword}}" class="search-clear" bindtap="clearSearch">✕</text>
+    </view>
+    <!-- 搜索提示列表 -->
+    <view wx:if="{{searchSuggestions.length > 0}}" class="search-suggestions">
+      <view
+        wx:for="{{searchSuggestions}}"
+        wx:key="id"
+        class="suggestion-item"
+        bindtap="goMatchDetail"
+        data-match="{{item}}"
+      >
+        <view class="suggestion-match">
+          <text class="suggestion-league">{{item.leagueName}}</text>
+          <text class="suggestion-teams">{{item.homeName}} VS {{item.awayName}}</text>
+        </view>
+        <view class="suggestion-time">{{item.matchTime}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 今日热门比赛 -->
+  <view class="section">
+    <view class="section-header">
+      <text class="section-title">今日热门</text>
+      <text class="section-more" bindtap="goAllMatches">查看更多 ></text>
+    </view>
+    <view class="hot-list">
+      <view
+        class="hot-card"
+        wx:for="{{hotMatches}}"
+        wx:key="id"
+        bindtap="goMatchDetail"
+        data-match="{{item}}"
+      >
+        <view class="hot-league">{{item.leagueName}}</view>
+        <view class="hot-teams">
+          <image class="hot-logo" src="{{item.homeLogo}}" mode="aspectFit" lazy-load />
+          <text class="hot-vs">{{item.status === 3 ? item.homeScore + ':' + item.awayScore : 'VS'}}</text>
+          <image class="hot-logo" src="{{item.awayLogo}}" mode="aspectFit" lazy-load />
+        </view>
+        <view class="hot-names">
+          <text class="hot-team-name">{{item.homeName}}</text>
+          <text class="hot-team-name">{{item.awayName}}</text>
+        </view>
+        <view class="hot-time">{{item.matchTime}}</view>
+        <view wx:if="{{item.isLive}}" class="live-badge">直播中 {{item.minute}}'</view>
+      </view>
+    </view>
+    <view wx:if="{{hotMatches.length === 0}}" class="empty-hint">
+      <text class="text-secondary">暂无热门比赛</text>
+    </view>
+  </view>
+
+  <!-- 分类入口 -->
+  <view class="section">
+    <view class="category-grid">
+      <view class="category-item" bindtap="goCategory" data-type="football">
+        <view class="category-icon football-icon">
+          <text class="category-emoji">足球</text>
+        </view>
+        <text class="category-name">足球</text>
+      </view>
+      <view class="category-item" bindtap="goCategory" data-type="basketball">
+        <view class="category-icon basketball-icon">
+          <text class="category-emoji">篮球</text>
+        </view>
+        <text class="category-name">篮球</text>
+      </view>
+      <view class="category-item" bindtap="goCategory" data-type="other">
+        <view class="category-icon other-icon">
+          <text class="category-emoji">球场</text>
+        </view>
+        <text class="category-name">其他球赛</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 广告位（有广告才显示） -->
+  <view wx:if="{{hasAd.homeBottom}}" class="ad-area">
+    <!-- 后期接入微信广告组件 -->
+    <!-- <ad unit-id="{{adUnitId.homeBottom}}" ad-type="banner" /> -->
+  </view>
+
+  <!-- 底部间距 -->
+  <view class="page-bottom-gap"></view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">【声明】本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+  </view>
+</view>

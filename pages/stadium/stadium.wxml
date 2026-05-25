@@ -1,0 +1,72 @@
+﻿<!-- 赛场简介页 -->
+<view class="page">
+  <!-- 球场头图 -->
+  <view class="stadium-hero">
+    <image class="stadium-hero-img" src="{{stadium.image}}" mode="aspectFill" />
+    <view class="stadium-hero-overlay">
+      <text class="stadium-name">{{stadium.name}}</text>
+      <text class="stadium-nickname">{{stadium.nickname}}</text>
+    </view>
+  </view>
+
+  <!-- 基本信息卡片 -->
+  <view class="card">
+    <view class="card-title">球场信息</view>
+    <view class="stadium-grid">
+      <view class="stadium-info-item">
+        <text class="si-label">容量</text>
+        <text class="si-value">{{stadium.capacity}} 座</text>
+      </view>
+      <view class="stadium-info-item">
+        <text class="si-label">草皮类型</text>
+        <text class="si-value">{{stadium.turfType}}</text>
+      </view>
+      <view class="stadium-info-item">
+        <text class="si-label">地理位置</text>
+        <text class="si-value">{{stadium.location}}</text>
+      </view>
+      <view class="stadium-info-item">
+        <text class="si-label">启用年份</text>
+        <text class="si-value">{{stadium.opened}}</text>
+      </view>
+      <view class="stadium-info-item full-width">
+        <text class="si-label">历史最高上座</text>
+        <text class="si-value">{{stadium.record}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 天气信息 -->
+  <view class="card weather-card">
+    <view class="card-title">比赛日天气</view>
+    <view class="weather-grid">
+      <view class="weather-item">
+        <text class="weather-value">{{weather.temp}}</text>
+        <text class="weather-label">温度</text>
+      </view>
+      <view class="weather-item">
+        <text class="weather-value">{{weather.condition}}</text>
+        <text class="weather-label">天气</text>
+      </view>
+      <view class="weather-item">
+        <text class="weather-value">{{weather.wind}}</text>
+        <text class="weather-label">风力</text>
+      </view>
+      <view class="weather-item">
+        <text class="weather-value">{{weather.humidity}}</text>
+        <text class="weather-label">湿度</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- AI 氛围描述 -->
+  <view class="card atmosphere-card">
+    <view class="card-title">AI 氛围描述</view>
+    <text class="atmosphere-text">{{atmosphere}}</text>
+  </view>
+
+  <!-- 免责声明 -->
+  <view class="disclaimer">
+    <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+  </view>
+</view>

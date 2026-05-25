@@ -1,0 +1,98 @@
+﻿<view class="page-strength">
+  <!-- 顶部标题 -->
+  <view class="page-header">
+    <text class="page-title">近期实力对比</text>
+    <text class="page-subtitle">{{homeTeam}} vs {{awayTeam}}</text>
+  </view>
+
+  <!-- 核心数据对比 -->
+  <view class="section-title">数据对比</view>
+  <view class="compare-table">
+    <view class="compare-header">
+      <text class="compare-label">指标</text>
+      <text class="compare-team">{{homeTeam}}</text>
+      <text class="compare-team">{{awayTeam}}</text>
+    </view>
+    <view class="compare-row" wx:for="{{compareData}}" wx:key="label">
+      <text class="compare-label">{{item.label}}</text>
+      <view class="compare-bar-wrap">
+        <view class="compare-value {{item.homeBetter ? 'better' : ''}}">{{item.homeValue}}</view>
+        <view class="compare-bar-track">
+          <view class="compare-bar-fill home" style="width:{{item.homePercent}}%"></view>
+        </view>
+      </view>
+      <view class="compare-bar-wrap">
+        <view class="compare-bar-track">
+          <view class="compare-bar-fill away" style="width:{{item.awayPercent}}%"></view>
+        </view>
+        <view class="compare-value {{item.awayBetter ? 'better' : ''}}">{{item.awayValue}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主客场表现 -->
+  <view class="section-title">主客场表现</view>
+  <view class="home-away-cards">
+    <view class="ha-card home-card">
+      <text class="ha-title">{{homeTeam}} 主场</text>
+      <view class="ha-record">
+        <text class="ha-wins">{{homeHomeWins}}胜</text>
+        <text class="ha-draws">{{homeHomeDraws}}平</text>
+        <text class="ha-losses">{{homeHomeLosses}}负</text>
+      </view>
+      <text class="ha-rate">胜率 {{homeHomeWinRate}}%</text>
+    </view>
+    <view class="ha-card away-card">
+      <text class="ha-title">{{awayTeam}} 客场</text>
+      <view class="ha-record">
+        <text class="ha-wins">{{awayAwayWins}}胜</text>
+        <text class="ha-draws">{{awayAwayDraws}}平</text>
+        <text class="ha-losses">{{awayAwayLosses}}负</text>
+      </view>
+      <text class="ha-rate">胜率 {{awayAwayWinRate}}%</text>
+    </view>
+  </view>
+
+  <!-- AI 优劣势分析 -->
+  <view class="section-title ai-title">AI 优劣势分析</view>
+  <view class="ai-analysis-grid">
+    <view class="ai-analysis-card advantage">
+      <text class="ai-card-title">[优] {{homeTeam}} 优势</text>
+      <view class="ai-card-item" wx:for="{{homeAdvantages}}" wx:key="*this">
+        <text class="ai-item-dot">•</text>
+        <text class="ai-item-text">{{item}}</text>
+      </view>
+    </view>
+    <view class="ai-analysis-card disadvantage">
+      <text class="ai-card-title">[劣] {{homeTeam}} 劣势</text>
+      <view class="ai-analysis-item" wx:for="{{homeDisadvantages}}" wx:key="*this">
+        <text class="ai-item-dot">•</text>
+        <text class="ai-item-text">{{item}}</text>
+      </view>
+    </view>
+    <view class="ai-analysis-card advantage">
+      <text class="ai-card-title">[优] {{awayTeam}} 优势</text>
+      <view class="ai-analysis-item" wx:for="{{awayAdvantages}}" wx:key="*this">
+        <text class="ai-item-dot">•</text>
+        <text class="ai-item-text">{{item}}</text>
+      </view>
+    </view>
+    <view class="ai-analysis-card disadvantage">
+      <text class="ai-card-title">[劣] {{awayTeam}} 劣势</text>
+      <view class="ai-analysis-item" wx:for="{{awayDisadvantages}}" wx:key="*this">
+        <text class="ai-item-dot">•</text>
+        <text class="ai-item-text">{{item}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- AI 综合判断 -->
+  <view class="ai-verdict-section">
+    <view class="section-title ai-title">AI 综合判断</view>
+    <view class="ai-verdict-card">
+      <text class="ai-verdict-text">{{aiVerdict}}</text>
+    </view>
+  </view>
+
+  <disclaimer />
+</view>

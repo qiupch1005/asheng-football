@@ -1,0 +1,11 @@
+<!--
+  广告位组件 - 条件渲染
+  有广告才显示，没广告时隐藏
+-->
+<view class="ad-slot-wrap" wx:if="{{visible}}">
+  <!-- 后期接入微信广告组件 -->
+  <!-- <ad unit-id="{{adUnitId}}" ad-type="{{adType}}" binderror="onAdError" bindload="onAdLoad" /> -->
+  <view class="ad-placeholder">
+    <text class="ad-placeholder-text">广告位</text>
+  </view>
+</view>

@@ -1,0 +1,238 @@
+<view class="page-ai">
+  <!-- 顶部免责声明（深橙色） -->
+  <view class="ai-disclaimer">
+    <text class="ai-disclaimer-text">【警告】以下预测均由AI算法生成，仅供娱乐参考</text>
+  </view>
+
+  <!-- 比赛标题 -->
+  <view class="match-header">
+    <text class="match-title">{{homeTeam}} vs {{awayTeam}}</text>
+    <text class="match-time">{{matchTime}} · {{league}}</text>
+  </view>
+
+  <!-- ===== 免费区域 ===== -->
+  <view class="section-block free-section">
+    <view class="section-header">
+      <text class="section-title">AI分析</text>
+    </view>
+
+    <!-- 意见分歧提示 -->
+    <view class="divergence-warn" wx:if="{{showDivergence}}">
+      <text class="divergence-text">【注意】两个AI预测存在较大分歧，请谨慎参考！</text>
+    </view>
+
+    <!-- DeepSeek 卡片 -->
+    <ai-card
+      model-name="DeepSeek"
+      home-name="{{homeTeam}}"
+      away-name="{{awayTeam}}"
+      win-percent="{{freeDsWin}}"
+      draw-percent="{{freeDsDraw}}"
+      lose-percent="{{freeDsLose}}"
+      score-pred="{{freeDsScore}}"
+      analysis-text="{{freeDsAnalysis}}"
+    />
+
+    <!-- 豆包卡片 -->
+    <ai-card
+      model-name="豆包"
+      home-name="{{homeTeam}}"
+      away-name="{{awayTeam}}"
+      win-percent="{{freeDbWin}}"
+      draw-percent="{{freeDbDraw}}"
+      lose-percent="{{freeDbLose}}"
+      score-pred="{{freeDbScore}}"
+      analysis-text="{{freeDbAnalysis}}"
+    />
+  </view>
+
+  <!-- ===== 付费区域（未解锁） ===== -->
+  <view class="section-block premium-section" wx:if="{{!unlocked}}">
+    <view class="section-header">
+      <text class="section-title">深度分析</text>
+      <text class="section-badge premium-badge">付费</text>
+    </view>
+
+    <!-- 付费内容预览 -->
+    <view class="premium-preview-grid">
+      <view class="premium-preview-item">
+        <text class="preview-label">深度胜负分析</text>
+      </view>
+      <view class="premium-preview-item">
+        <text class="preview-label">比分/角球预测</text>
+      </view>
+      <view class="premium-preview-item">
+        <text class="preview-label">黄红牌预测</text>
+      </view>
+      <view class="premium-preview-item">
+        <text class="preview-label">阵容排列分析</text>
+      </view>
+      <view class="premium-preview-item">
+        <text class="preview-label">战术对抗预测</text>
+      </view>
+      <view class="premium-preview-item">
+        <text class="preview-label">换人策略分析</text>
+      </view>
+    </view>
+
+    <!-- 解锁方式 -->
+    <view class="unlock-section">
+      <text class="unlock-title">解锁方式</text>
+      <view class="unlock-buttons">
+        <view class="unlock-btn pay-once" bindtap="onUnlockPayOnce">
+          <text class="unlock-price">¥0.5</text>
+          <text class="unlock-label">单次解锁</text>
+        </view>
+        <view class="unlock-btn pay-month" bindtap="onUnlockPayMonth">
+          <text class="unlock-price">¥10</text>
+          <text class="unlock-label">包月会员</text>
+        </view>
+        <view class="unlock-btn watch-video" bindtap="onUnlockVideo">
+          <text class="unlock-label">看视频解锁</text>
+        </view>
+        <view class="unlock-btn share-free {{shareCount >= 3 ? 'disabled' : ''}}" bindtap="onGuideShareTimeline">
+          <text class="unlock-icon">📢</text>
+          <text class="unlock-label">分享朋友圈免费({{3 - shareCount}}/3)</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 付费区域（已解锁） ===== -->
+  <view class="section-block premium-section" wx:if="{{unlocked}}">
+    <view class="section-header">
+      <text class="section-title">深度分析</text>
+      <text class="section-badge unlocked-badge">已解锁</text>
+    </view>
+
+    <!-- 合并预测 -->
+    <view class="merged-predict-card">
+      <text class="merged-title">综合合并预测</text>
+      <view class="merged-percent-row">
+        <view class="merged-percent-item">
+          <text class="merged-pct" style="color:#00C853">{{mergedWin}}%</text>
+          <text class="merged-label">主胜</text>
+        </view>
+        <view class="merged-percent-item">
+          <text class="merged-pct" style="color:#FFD700">{{mergedDraw}}%</text>
+          <text class="merged-label">平局</text>
+        </view>
+        <view class="merged-percent-item">
+          <text class="merged-pct" style="color:#FF1744">{{mergedLose}}%</text>
+          <text class="merged-label">客胜</text>
+        </view>
+      </view>
+      <view class="merged-score">
+        <text class="merged-score-label">预测比分：</text>
+        <text class="merged-score-val">{{mergedScore}}</text>
+      </view>
+      <view class="merged-confidence">
+        <text class="confidence-label">置信度：</text>
+        <text class="confidence-stars">{{confidenceStars}}</text>
+      </view>
+    </view>
+
+    <!-- 角球预测 -->
+    <view class="detail-card">
+      <text class="detail-title">角球数量预测</text>
+      <view class="detail-row">
+        <text class="detail-label">{{homeTeam}} 角球</text>
+        <text class="detail-value">{{cornerHome}} 个</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">{{awayTeam}} 角球</text>
+        <text class="detail-value">{{cornerAway}} 个</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">总角球数</text>
+        <text class="detail-value">{{cornerTotal}} 个</text>
+      </view>
+    </view>
+
+    <!-- 黄红牌预测 -->
+    <view class="detail-card">
+      <text class="detail-title">黄红牌预测</text>
+      <view class="detail-row">
+        <text class="detail-label">{{homeTeam}} 黄牌</text>
+        <text class="detail-value">{{yellowHome}} 张</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">{{awayTeam}} 黄牌</text>
+        <text class="detail-value">{{yellowAway}} 张</text>
+      </view>
+      <view class="detail-row">
+        <text class="detail-label">红牌概率</text>
+        <text class="detail-value" style="color:{{redRisk ? '#FF1744' : '#FFFFFF'}}">{{redRisk ? '较高，请注意' : '较低'}}</text>
+      </view>
+    </view>
+
+    <!-- 阵容排列分析 -->
+    <view class="detail-card">
+      <text class="detail-title">阵容排列分析</text>
+      <view class="lineup-row">
+        <text class="lineup-label">预测阵型</text>
+        <text class="lineup-value">{{homeTeam}}：{{homeFormation}}  vs  {{awayTeam}}：{{awayFormation}}</text>
+      </view>
+      <view class="lineup-note">
+        <text class="lineup-note-text">{{formationAnalysis}}</text>
+      </view>
+      <view class="suspension-note" wx:if="{{suspensionNote}}">
+        <text class="suspension-text">{{suspensionNote}}</text>
+      </view>
+    </view>
+
+    <!-- 战术对抗预测 -->
+    <view class="detail-card">
+      <text class="detail-title">战术对抗预测</text>
+      <view class="tactic-row">
+        <text class="tactic-team">{{homeTeam}} 战术</text>
+        <text class="tactic-val">{{homeTactic}}</text>
+      </view>
+      <view class="tactic-row">
+        <text class="tactic-team">{{awayTeam}} 战术</text>
+        <text class="tactic-val">{{awayTactic}}</text>
+      </view>
+      <view class="tactic-analysis">
+        <text class="tactic-analysis-text">{{tacticAnalysis}}</text>
+      </view>
+    </view>
+
+    <!-- 关键球员注意事项 -->
+    <view class="detail-card">
+      <text class="detail-title">关键球员注意事项</text>
+      <view class="key-player" wx:for="{{keyPlayers}}" wx:key="name">
+        <text class="kp-name">{{item.name}}（{{item.team}}）</text>
+        <text class="kp-note">{{item.note}}</text>
+      </view>
+    </view>
+
+    <!-- 换人分析 -->
+    <view class="detail-card">
+      <text class="detail-title">换人策略分析</text>
+      <view class="substitution-row">
+        <text class="sub-label">{{homeTeam}} 预计换人</text>
+        <text class="sub-val">{{homeSubs}}</text>
+      </view>
+      <view class="substitution-analysis">
+        <text class="sub-analysis-text">{{subAnalysis}}</text>
+      </view>
+    </view>
+  </view>
+
+  <disclaimer />
+
+  <!-- 分享朋友圈引导弹窗 -->
+  <view class="share-guide-mask" wx:if="{{showShareGuide}}" bindtap="onCloseShareGuide">
+    <view class="share-guide-popup" catchtap="">
+      <view class="share-guide-arrow"></view>
+      <view class="share-guide-content">
+        <text class="share-guide-step1">1. 点击右上角「···」</text>
+        <text class="share-guide-step2">2. 选择「分享到朋友圈」</text>
+        <text class="share-guide-note">分享成功后自动解锁深度分析</text>
+      </view>
+      <view class="share-guide-close" catchtap="onCloseShareGuide">
+        <text class="share-guide-close-text">知道了</text>
+      </view>
+    </view>
+  </view>
+</view>

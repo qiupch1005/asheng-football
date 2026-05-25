@@ -1,0 +1,24 @@
+  <!--
+  启动页 - A胜球赛 Logo 展示
+  停留5秒后自动跳转首页，可点击跳过
+-->
+<view class="launch-container">
+  <!-- 背景 -->
+  <view class="launch-bg"></view>
+
+  <!-- Logo 区域 -->
+  <view class="logo-area">
+    <text class="logo-text">A胜</text>
+    <text class="logo-sub">球赛</text>
+  </view>
+
+  <!-- Slogan -->
+  <view class="slogan-area">
+    <text class="slogan-text">AI辅助观赛 · 实时数据追踪 · AI深度分析</text>
+  </view>
+
+  <!-- 跳过按钮 -->
+  <view class="skip-btn" bindtap="skipLaunch">
+    <text class="skip-text">跳过 {{countdown}}s</text>
+  </view>
+</view>
