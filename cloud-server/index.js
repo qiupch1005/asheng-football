@@ -83,6 +83,238 @@ async function callLLM(apiUrl, apiKey, model, messages, options = {}) {
   return data.choices[0].message.content;
 }
 
+// ========== API-FOOTBALL 对接 ==========
+
+/**
+ * API-FOOTBALL 通用请求封装
+ * 所有请求从云托管服务器发出，出口IP已被API-FOOTBALL绑定
+ * @param {string} endpoint - API端点，如 /fixtures?live=all
+ * @param {object} options - 额外选项
+ */
+async function callFootballAPI(endpoint, options = {}) {
+  const apiKey = process.env.API_FOOTBALL_KEY;
+  if (!apiKey) {
+    throw new Error('API_FOOTBALL_KEY 未配置，请在云托管控制台设置环境变量');
+  }
+
+  const url = `https://v3.football.api-sports.io${endpoint}`;
+  console.log('[FootballAPI] 请求:', endpoint);
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(url, {
+      method: 'GET',
+      headers: {
+        'x-apisports-key': apiKey,
+        'Content-Type': 'application/json',
+      },
+      timeout: options.timeout || 15000,
+    }, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(data);
+          if (json.errors && Object.keys(json.errors).length > 0) {
+            console.error('[FootballAPI] 错误响应:', JSON.stringify(json.errors));
+            reject(new Error(`API-FOOTBALL 错误: ${JSON.stringify(json.errors)}`));
+          } else {
+            resolve(json);
+          }
+        } catch (e) {
+          console.error('[FootballAPI] 解析失败:', data.slice(0, 200));
+          reject(new Error('API-FOOTBALL 返回数据解析失败'));
+        }
+      });
+    });
+    req.on('error', (err) => {
+      console.error('[FootballAPI] 请求失败:', err.message);
+      reject(err);
+    });
+    req.on('timeout', () => {
+      req.destroy();
+      reject(new Error('API-FOOTBALL 请求超时'));
+    });
+    req.end();
+  });
+}
+
+// ========== API-FOOTBALL 路由 ==========
+
+/**
+ * 获取实时比赛列表
+ * GET /api/football/live
+ */
+app.get('/api/football/live', async (req, res) => {
+  try {
+    const data = await callFootballAPI('/fixtures?live=all');
+    res.json({ success: true, data: data.response, pagination: data.paging });
+  } catch (err) {
+    console.error('获取实时比赛失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取指定日期的比赛列表
+ * GET /api/football/fixtures?date=2026-05-26&league=39&season=2025
+ */
+app.get('/api/football/fixtures', async (req, res) => {
+  try {
+    const { date, league, season } = req.query;
+    let endpoint = '/fixtures?';
+    const params = [];
+    if (date) params.push(`date=${date}`);
+    if (league) params.push(`league=${league}`);
+    if (season) params.push(`season=${season}`);
+    endpoint += params.join('&');
+
+    const data = await callFootballAPI(endpoint);
+    res.json({ success: true, data: data.response, pagination: data.paging });
+  } catch (err) {
+    console.error('获取比赛列表失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取比赛详情（含比分、事件、统计）
+ * GET /api/football/fixture/:id
+ */
+app.get('/api/football/fixture/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const data = await callFootballAPI(`/fixtures?id=${id}`);
+    if (!data.response || data.response.length === 0) {
+      return res.status(404).json({ error: '未找到该比赛' });
+    }
+    res.json({ success: true, data: data.response[0] });
+  } catch (err) {
+    console.error('获取比赛详情失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取联赛列表
+ * GET /api/football/leagues?country=England&season=2025
+ */
+app.get('/api/football/leagues', async (req, res) => {
+  try {
+    const { country, season, current } = req.query;
+    let endpoint = '/leagues?';
+    const params = [];
+    if (country) params.push(`country=${country}`);
+    if (season) params.push(`season=${season}`);
+    if (current) params.push(`current=${current}`);
+    endpoint += params.length > 0 ? params.join('&') : 'current=true';
+
+    const data = await callFootballAPI(endpoint);
+    res.json({ success: true, data: data.response });
+  } catch (err) {
+    console.error('获取联赛列表失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取球队信息
+ * GET /api/football/team/:id
+ */
+app.get('/api/football/team/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const data = await callFootballAPI(`/teams?id=${id}`);
+    if (!data.response || data.response.length === 0) {
+      return res.status(404).json({ error: '未找到该球队' });
+    }
+    res.json({ success: true, data: data.response[0] });
+  } catch (err) {
+    console.error('获取球队信息失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取球员信息
+ * GET /api/football/player/:id?season=2025
+ */
+app.get('/api/football/player/:id', async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { season } = req.query;
+    const data = await callFootballAPI(`/players?id=${id}&season=${season || 2025}`);
+    if (!data.response || data.response.length === 0) {
+      return res.status(404).json({ error: '未找到该球员' });
+    }
+    res.json({ success: true, data: data.response[0] });
+  } catch (err) {
+    console.error('获取球员信息失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取比赛事件（进球、红黄牌、换人等）
+ * GET /api/football/events/:fixtureId
+ */
+app.get('/api/football/events/:fixtureId', async (req, res) => {
+  try {
+    const { fixtureId } = req.params;
+    const data = await callFootballAPI(`/fixtures/events?fixture=${fixtureId}`);
+    res.json({ success: true, data: data.response });
+  } catch (err) {
+    console.error('获取比赛事件失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取比赛统计
+ * GET /api/football/stats/:fixtureId
+ */
+app.get('/api/football/stats/:fixtureId', async (req, res) => {
+  try {
+    const { fixtureId } = req.params;
+    const data = await callFootballAPI(`/fixtures/statistics?fixture=${fixtureId}`);
+    res.json({ success: true, data: data.response });
+  } catch (err) {
+    console.error('获取比赛统计失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 搜索球队
+ * GET /api/football/search/teams?search=Arsenal
+ */
+app.get('/api/football/search/teams', async (req, res) => {
+  try {
+    const { search } = req.query;
+    if (!search) return res.status(400).json({ error: '缺少 search 参数' });
+    const data = await callFootballAPI(`/teams?search=${encodeURIComponent(search)}`);
+    res.json({ success: true, data: data.response });
+  } catch (err) {
+    console.error('搜索球队失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 搜索球员
+ * GET /api/football/search/players?search=Messi&season=2025
+ */
+app.get('/api/football/search/players', async (req, res) => {
+  try {
+    const { search, season } = req.query;
+    if (!search) return res.status(400).json({ error: '缺少 search 参数' });
+    const data = await callFootballAPI(`/players?search=${encodeURIComponent(search)}&season=${season || 2025}`);
+    res.json({ success: true, data: data.response });
+  } catch (err) {
+    console.error('搜索球员失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // ========== 路由 ==========
 
 /**
