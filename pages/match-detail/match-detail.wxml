@@ -3,6 +3,19 @@
   顶部对阵信息 + 实时数据 + 功能菜单
 -->
 <view class="detail-page">
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-hint" style="padding:100rpx 0;text-align:center;">
+    <text class="text-secondary">加载中...</text>
+  </view>
+
+  <!-- 错误提示 -->
+  <view wx:elif="{{errorMsg}}" class="error-hint" style="padding:100rpx 0;text-align:center;">
+    <text class="text-secondary">{{errorMsg}}</text>
+    <text class="retry-text" bindtap="loadMatchDetail" style="color:#EAB308;margin-top:20rpx;display:block;text-align:center;">点击重试</text>
+  </view>
+
+  <!-- 正常内容 -->
+  <block wx:else>
   <!-- 对阵头部 -->
   <view class="versus-header">
     <view class="league-info">
@@ -100,4 +113,5 @@
   <view class="disclaimer">
     <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
   </view>
+  </block>
 </view>

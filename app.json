@@ -7,12 +7,14 @@
     "pages/match-detail/match-detail",
     "pages/team-info/team-info",
     "pages/player-info/player-info",
-    "pages/player-detail/player-detail",
+    "pages/player-detail/player-detail", 
     "pages/stadium/stadium",
     "pages/h2h/h2h",
     "pages/strength/strength",
     "pages/ai-predict/ai-predict",
     "pages/data/data",
+    "pages/league-explorer/league-explorer",
+    "pages/other-leagues/other-leagues",
     "pages/profile/profile"
   ],
   "tabBar": {

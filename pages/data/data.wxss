@@ -1,4 +1,17 @@
 /* 数据 Tab 页样式 */
+
+/* 预览数据提示条 */
+.preview-banner {
+  padding: 12rpx 24rpx;
+  text-align: center;
+  background-color: rgba(255, 140, 0, 0.1);
+  border-bottom: 1rpx solid rgba(255, 140, 0, 0.2);
+}
+.preview-banner-text {
+  font-size: 22rpx;
+  color: var(--color-orange);
+}
+
 .league-scroll { padding: 20rpx 0; white-space: nowrap; }
 .league-tabs { display: inline-flex; gap: 16rpx; padding: 0 24rpx; }
 .league-tab {

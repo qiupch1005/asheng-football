@@ -1,0 +1,83 @@
+.page-header {
+  padding: 20rpx 32rpx;
+  padding-top: calc(20rpx + env(safe-area-inset-top));
+}
+
+.page-title {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: var(--color-text-primary);
+}
+
+.page-subtitle {
+  font-size: 24rpx;
+  color: var(--color-white-50);
+  margin-top: 8rpx;
+  display: block;
+}
+
+.league-list {
+  padding: 20rpx 24rpx;
+}
+
+.league-item {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  padding: 28rpx 24rpx;
+  background-color: var(--color-bg-card);
+  border-radius: 16rpx;
+  margin-bottom: 16rpx;
+}
+
+.league-item:active {
+  opacity: 0.7;
+}
+
+.league-logo {
+  width: 80rpx;
+  height: 80rpx;
+  flex-shrink: 0;
+}
+
+.league-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  flex: 1;
+}
+
+.league-name {
+  font-size: 30rpx;
+  color: var(--color-text-primary);
+}
+
+.league-country {
+  font-size: 24rpx;
+  color: var(--color-white-50);
+}
+
+.loading-hint {
+  text-align: center;
+  padding: 100rpx 0;
+  color: var(--color-white-50);
+  font-size: 28rpx;
+}
+
+.empty-hint {
+  text-align: center;
+  padding: 100rpx 0;
+  color: var(--color-white-50);
+  font-size: 28rpx;
+}
+
+.disclaimer {
+  padding: 30rpx 24rpx;
+  text-align: center;
+}
+
+.disclaimer-text {
+  font-size: 20rpx;
+  color: var(--color-white-50);
+  line-height: 1.6;
+}

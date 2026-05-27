@@ -23,6 +23,7 @@ App({
     isVip: false,
     vipExpire: null,
     baseUrl: '', // 云函数基础URL，部署后填入
+    matchCache: {}, // 比赛详情缓存（避免单条查询 404）
   },
 
   /**

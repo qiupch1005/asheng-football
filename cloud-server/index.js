@@ -13,6 +13,7 @@
 const express = require('express');
 const cors = require('cors');
 const https = require('https');
+const http = require('http');
 
 const app = express();
 const PORT = process.env.PORT || 80;
@@ -83,71 +84,240 @@ async function callLLM(apiUrl, apiKey, model, messages, options = {}) {
   return data.choices[0].message.content;
 }
 
-// ========== API-FOOTBALL 对接 ==========
+// ========== AIStat 数据对接 ==========
+
+const AISTAT_KEY = process.env.AISTAT_API_KEY || 'ZQSJtpPrCY7SJpXEp9BZ';
+
+// AIStat 不同数据模块的 Base URL
+const AISTAT_BASES = {
+  match: 'http://data43.aistat.cn',    // 赛程/实时/球队
+  lottery: 'http://data36.aistat.cn',  // 足彩/竞彩/北单
+  zhishu: 'http://data61.aistat.cn',   // 指数赔率/情报
+};
 
 /**
- * API-FOOTBALL 通用请求封装
- * 所有请求从云托管服务器发出，出口IP已被API-FOOTBALL绑定
- * @param {string} endpoint - API端点，如 /fixtures?live=all
- * @param {object} options - 额外选项
+ * AIStat 通用请求封装
+ * @param {string} basePath - 模块名 'match' | 'lottery' | 'zhishu'
+ * @param {string} path - API 路径，如 /competitions/queryFixtureByDate
+ * @param {object} params - 查询参数
+ * @param {object} options - { timeout, parseArray } 额外选项
+ * @returns {Promise<object>} AIStat 返回的 JSON 数据
  */
-async function callFootballAPI(endpoint, options = {}) {
-  const apiKey = process.env.API_FOOTBALL_KEY;
-  if (!apiKey) {
-    throw new Error('API_FOOTBALL_KEY 未配置，请在云托管控制台设置环境变量');
-  }
+async function callAIStat(basePath, path, params = {}, options = {}) {
+  const baseUrl = AISTAT_BASES[basePath] || AISTAT_BASES.match;
+  const allParams = { key: AISTAT_KEY, ...params };
+  const queryStr = new URLSearchParams(allParams).toString();
+  const url = `${baseUrl}${path}?${queryStr}`;
 
-  const url = `https://v3.football.api-sports.io${endpoint}`;
-  console.log('[FootballAPI] 请求:', endpoint);
+  // 日志（隐藏 key）
+  const logParams = new URLSearchParams({ key: '***', ...params }).toString();
+  const logUrl = `${baseUrl}${path}?${logParams}`;
+  console.log(`[AIStat] 请求: ${logUrl}`);
+
+  const timeout = options.timeout || 15000;
 
   return new Promise((resolve, reject) => {
-    const req = https.request(url, {
+    const req = http.request(url, {
       method: 'GET',
-      headers: {
-        'x-apisports-key': apiKey,
-        'Content-Type': 'application/json',
-      },
-      timeout: options.timeout || 15000,
+      headers: { 'Content-Type': 'application/json' },
+      timeout,
     }, (res) => {
       let data = '';
       res.on('data', (chunk) => { data += chunk; });
       res.on('end', () => {
         try {
           const json = JSON.parse(data);
-          if (json.errors && Object.keys(json.errors).length > 0) {
-            console.error('[FootballAPI] 错误响应:', JSON.stringify(json.errors));
-            reject(new Error(`API-FOOTBALL 错误: ${JSON.stringify(json.errors)}`));
-          } else {
+          if (json.state === 'success' || json.code === 0) {
+            console.log(`[AIStat] 成功 ${path}`);
             resolve(json);
+          } else {
+            console.error(`[AIStat] 错误 ${path}:`, JSON.stringify(json).slice(0, 300));
+            reject(new Error(`AIStat 错误: ${json.message || json.msg || JSON.stringify(json).slice(0, 200)}`));
           }
         } catch (e) {
-          console.error('[FootballAPI] 解析失败:', data.slice(0, 200));
-          reject(new Error('API-FOOTBALL 返回数据解析失败'));
+          console.error(`[AIStat] 解析失败:`, data.slice(0, 200));
+          reject(new Error('AIStat 返回数据解析失败'));
         }
       });
     });
     req.on('error', (err) => {
-      console.error('[FootballAPI] 请求失败:', err.message);
+      console.error(`[AIStat] 请求失败:`, err.message);
       reject(err);
     });
     req.on('timeout', () => {
       req.destroy();
-      reject(new Error('API-FOOTBALL 请求超时'));
+      reject(new Error('AIStat 请求超时'));
     });
     req.end();
   });
 }
 
-// ========== API-FOOTBALL 路由 ==========
+/**
+ * 将 AIStat 比赛数据映射为前端 mapApiMatch() 期望的格式
+ * 前端 mapApiMatch() 识别的字段：
+ *   match_id, match_date, match_time, match_hometeam_name, match_awayteam_name,
+ *   match_hometeam_score, match_awayteam_score, match_status, match_live,
+ *   league_id, league_name, league_logo, team_home_badge, team_away_badge,
+ *   venue, referee, cards
+ *
+ * @param {object} m - AIStat 原始比赛数据
+ * @returns {object} 映射后的比赛对象
+ */
+function mapAIStatMatch(m) {
+  if (!m || typeof m !== 'object') return null;
+
+  // AIStat status: 0=未开始, 1=进行中, 2=已结束, 3=延期, 4=中断, 5=取消
+  // 前端 STATUS_MAP 识别: 'Finished'=3, 'Not Started'=0, 'Live'=1, 'HT'=2
+  const statusMap = { 0: 'Not Started', 1: 'Live', 2: 'Finished', 3: 'Postponed', 4: 'Cancelled', 5: 'Cancelled' };
+  const matchStatus = statusMap[m.status] ?? 'Not Started';
+  const isLive = m.status === 1;
+
+  // AIStat startTime 格式: "2026-05-27 19:00:00"
+  const startTime = m.startTime || '';
+  const dateParts = startTime.split(' ');
+  const matchDate = dateParts[0] || '';    // "2026-05-27"
+  const matchTime = (dateParts[1] || '').slice(0, 5); // "19:00"
+
+  // 比分：AIStat 用 fullTimeScore 格式如 "3 : 1" 或 "3-1"，也可能后缀如 "3 : 1 (加时)"
+  let homeScore = null, awayScore = null;
+  if (m.fullTimeScore) {
+    // 只取纯比分部分（数字和分隔符），去掉后缀说明
+    const scorePart = m.fullTimeScore.replace(/\s/g, '').match(/^(\d+)[\-:](\d+)/);
+    if (scorePart) {
+      homeScore = parseInt(scorePart[1]);
+      awayScore = parseInt(scorePart[2]);
+    }
+  }
+  if (homeScore === null && m.homeScore !== undefined) homeScore = parseInt(m.homeScore);
+  if (awayScore === null && m.awayScore !== undefined) awayScore = parseInt(m.awayScore);
+
+  return {
+    match_id: m.id || '',
+    match_date: matchDate,
+    match_time: matchTime || '00:00',
+    match_hometeam_name: m.homeTeamName || '',
+    match_awayteam_name: m.awayTeamName || '',
+    match_hometeam_score: (homeScore !== null && !isNaN(homeScore)) ? homeScore : '',
+    match_awayteam_score: (awayScore !== null && !isNaN(awayScore)) ? awayScore : '',
+    match_status: matchStatus,
+    match_live: isLive ? (m.minute || '') : '',
+    league_id: m.competitionId || '',
+    league_name: m.competitionName || '',
+    league_logo: m.competitionLogo || '',
+    team_home_badge: m.homeTeamLogo || '/static/icons/default-team.png',
+    team_away_badge: m.awayTeamLogo || '/static/icons/default-team.png',
+    venue: m.venue || '',
+    referee: m.referee || '',
+    // 额外保留原始字段供 match-detail 使用
+    _aistat_raw: {
+      halfTimeScore: m.halfTimeScore || '',
+      stage: m.stage || '',
+      season: m.season || '',
+      homeRedCards: m.homeRedCards || 0,
+      awayRedCards: m.awayRedCards || 0,
+    },
+  };
+}
+
+// ========== 内存缓存层（减少重复 API 调用）==========
+
+const cache = {};
+
+function getCacheKey(action, params) {
+  return `${action}:${JSON.stringify(params)}`;
+}
+
+function getCached(key, ttlMs = 300000) {
+  const item = cache[key];
+  if (!item) return null;
+  if (Date.now() - item.time > ttlMs) {
+    delete cache[key];
+    return null;
+  }
+  return item.data;
+}
+
+function setCache(key, data) {
+  cache[key] = { data, time: Date.now() };
+}
 
 /**
- * 获取实时比赛列表
+ * 智能缓存：支持 forceRefresh（下拉刷新用）
+ * forceRefresh 时：缓存不满 freshMs 才直接返回，否则重新拉API
+ * 这样短时间内多人下拉，只有第一个会真正调API，其他读缓存
+ */
+function getSmartCached(key, ttlMs, freshMs, isForceRefresh) {
+  if (!isForceRefresh) return getCached(key, ttlMs);
+  // 强制刷新模式：缓存够新鲜就直接返回
+  return getCached(key, freshMs || 30000);
+}
+
+// ========== AIStat 路由 ==========
+
+/**
+ * 诊断接口 - 测试 AIStat 连接
+ * GET /api/football/debug
+ */
+app.get('/api/football/debug', async (req, res) => {
+  const result = {};
+
+  // 1. 查环境变量Key前8位
+  const apiKey = AISTAT_KEY || '';
+  result.keyPrefix = apiKey ? apiKey.slice(0, 8) + '...' : '未配置';
+  result.keyLength = apiKey.length;
+
+  // 2. 测试赛事列表接口
+  try {
+    const testData = await callAIStat('match', '/competitions/infos', {}, { timeout: 10000 });
+    result.competitions = testData.state === 'success' ? `${(testData.competitions || []).length} 个赛事` : '失败';
+  } catch (e) {
+    result.competitions = '失败: ' + e.message;
+  }
+
+  // 3. 测试赛程接口
+  try {
+    const today = dateToYmd(new Date());
+    const fixtureData = await callAIStat('match', '/competitions/queryFixtureByDate', { beginDate: today, endDate: today });
+    result.fixtures = fixtureData.state === 'success' ? `${(fixtureData.matchs || []).length} 场比赛` : '失败';
+  } catch (e) {
+    result.fixtures = '失败: ' + e.message;
+  }
+
+  // 4. 测试实时接口
+  try {
+    const liveData = await callAIStat('match', '/matchs/v2/liveTeamStats');
+    result.live = liveData.state === 'success' ? `${(liveData.matchs || []).length} 场进行中` : '失败';
+  } catch (e) {
+    result.live = '失败: ' + e.message;
+  }
+
+  // 5. 测试竞彩接口
+  try {
+    const lotteryData = await callAIStat('lottery', '/lotteries/jczqOdds');
+    result.lottery = lotteryData.state === 'success' ? `${(lotteryData.jczqOdds || []).length} 条竞彩` : '失败';
+  } catch (e) {
+    result.lottery = '失败: ' + e.message;
+  }
+
+  res.json({ success: true, debug: result });
+});
+
+/**
+ * 获取实时比赛列表（livescore）
  * GET /api/football/live
  */
 app.get('/api/football/live', async (req, res) => {
   try {
-    const data = await callFootballAPI('/fixtures?live=all');
-    res.json({ success: true, data: data.response, pagination: data.paging });
+    const cacheKey = getCacheKey('live_matches', {});
+    let data = getCached(cacheKey, 60000); // 实时比赛缓存60秒（AIStat更新频率约10-30秒）
+    if (!data) {
+      const raw = await callAIStat('match', '/matchs/v2/liveTeamStats');
+      // AIStat liveTeamStats 返回所有进行中比赛
+      const matchs = (raw.matchs || []).map(m => mapAIStatMatch(m)).filter(Boolean);
+      data = matchs;
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取实时比赛失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -156,20 +326,77 @@ app.get('/api/football/live', async (req, res) => {
 
 /**
  * 获取指定日期的比赛列表
- * GET /api/football/fixtures?date=2026-05-26&league=39&season=2025
+ * GET /api/football/fixtures?from=2026-05-26&to=2026-05-26&league_id=39
+ *
+ * 重要：AIStat API 不支持超过3天的日期范围，超出返回 state=error
+ * 所以后端自动将大范围拆分为多个3天窗口，并行请求后合并
  */
 app.get('/api/football/fixtures', async (req, res) => {
   try {
-    const { date, league, season } = req.query;
-    let endpoint = '/fixtures?';
-    const params = [];
-    if (date) params.push(`date=${date}`);
-    if (league) params.push(`league=${league}`);
-    if (season) params.push(`season=${season}`);
-    endpoint += params.join('&');
+    const { date, from, to, league_id, refresh } = req.query;
 
-    const data = await callFootballAPI(endpoint);
-    res.json({ success: true, data: data.response, pagination: data.paging });
+    // 前端传 YYYY-MM-DD 格式，AIStat 需要 YYYYMMDD
+    let beginDate, endDate;
+    if (date) {
+      beginDate = endDate = date.replace(/-/g, '');
+    } else {
+      beginDate = from ? from.replace(/-/g, '') : dateToYmd(new Date());
+      endDate = to ? to.replace(/-/g, '') : beginDate;
+    }
+
+    const competitionId = league_id || '';
+    const params = { beginDate, endDate, competitionId };
+    const cacheKey = getCacheKey('queryFixtureByDate', params);
+    const isForceRefresh = refresh === '1';
+    let data = getSmartCached(cacheKey, 300000, 30000, isForceRefresh);
+    if (!data) {
+      // 将日期范围拆分为最多3天的窗口
+      const windows = splitDateRange(beginDate, endDate, 3);
+      console.log(`[Fixtures] 日期范围 ${beginDate}~${endDate}，拆分为 ${windows.length} 个窗口`);
+
+      // 并行请求所有窗口
+      const results = await Promise.all(windows.map(([wBegin, wEnd]) => {
+        const wParams = { beginDate: wBegin, endDate: wEnd };
+        if (competitionId) wParams.competitionId = competitionId;
+        return callAIStat('match', '/competitions/queryFixtureByDate', wParams);
+      }));
+
+      // 合并所有窗口的结果
+      const allMatchs = [];
+      for (const raw of results) {
+        const matchs = raw.matchs || [];
+        allMatchs.push(...matchs);
+      }
+      // 按 ID 去重
+      const seen = new Set();
+      data = allMatchs
+        .filter(m => { if (seen.has(m.id)) return false; seen.add(m.id); return true; })
+        .map(m => mapAIStatMatch(m))
+        .filter(Boolean)
+        // 列表视图去掉冗余原始数据，减小体积
+        .map(m => { delete m._aistat_raw; return m; });
+
+      // 按日期接近今天排序（最近的比赛优先），并限制返回数量避免超 1MB
+      const todayTs = Date.now();
+      data.sort((a, b) => {
+        const ta = new Date(`${a.match_date}T${a.match_time || '00:00'}`).getTime() || 0;
+        const tb = new Date(`${b.match_date}T${b.match_time || '00:00'}`).getTime() || 0;
+        return Math.abs(ta - todayTs) - Math.abs(tb - todayTs);
+      });
+      const MAX_FIXTURES = 400;
+      const beforeLimit = data.length;
+      if (data.length > MAX_FIXTURES) {
+        data = data.slice(0, MAX_FIXTURES);
+        console.log(`[Fixtures] 数据量过大(${beforeLimit})，截断为 ${MAX_FIXTURES} 场`);
+      }
+
+      setCache(cacheKey, data);
+      console.log(`[Fixtures] ${isForceRefresh ? '强制刷新' : '缓存过期'}，拉取 ${data.length} 场比赛`);
+    } else {
+      console.log(`[Fixtures] 命中缓存，直接返回`);
+    }
+    console.log(`[Fixtures] 返回 ${data.length} 场比赛，${beginDate} ~ ${endDate}`);
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取比赛列表失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -177,17 +404,76 @@ app.get('/api/football/fixtures', async (req, res) => {
 });
 
 /**
- * 获取比赛详情（含比分、事件、统计）
+ * YYYYMMDD -> Date（本地时区，避免 toISOString 时区偏移）
+ */
+function ymdToDate(ymd) {
+  return new Date(
+    parseInt(ymd.slice(0, 4)),
+    parseInt(ymd.slice(4, 6)) - 1,
+    parseInt(ymd.slice(6, 8))
+  );
+}
+
+/**
+ * Date -> YYYYMMDD（本地时区）
+ */
+function dateToYmd(date) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}${m}${d}`;
+}
+
+/**
+ * 将日期范围拆分为多个最多 maxDays 天的窗口
+ * @param {string} beginDate - YYYYMMDD
+ * @param {string} endDate - YYYYMMDD
+ * @param {number} maxDays - 每个窗口最多天数
+ * @returns {Array<[string, string]>} 窗口数组
+ */
+function splitDateRange(beginDate, endDate, maxDays = 3) {
+  const windows = [];
+  let current = beginDate;
+  let safety = 0;
+  while (current <= endDate && safety < 100) {
+    safety++;
+    const startDate = ymdToDate(current);
+    const endWindow = new Date(startDate);
+    endWindow.setDate(endWindow.getDate() + maxDays - 1);
+    const endLimit = ymdToDate(endDate);
+    if (endWindow > endLimit) {
+      endWindow.setTime(endLimit.getTime());
+    }
+    const wBegin = current;
+    const wEnd = dateToYmd(endWindow);
+    windows.push([wBegin, wEnd]);
+    // 移动到下一个窗口
+    const nextDate = new Date(endWindow);
+    nextDate.setDate(nextDate.getDate() + 1);
+    current = dateToYmd(nextDate);
+  }
+  return windows;
+}
+
+/**
+ * 获取比赛详情
  * GET /api/football/fixture/:id
  */
 app.get('/api/football/fixture/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const data = await callFootballAPI(`/fixtures?id=${id}`);
-    if (!data.response || data.response.length === 0) {
-      return res.status(404).json({ error: '未找到该比赛' });
+    const cacheKey = getCacheKey('match_detail', { match_id: id });
+    let data = getCached(cacheKey, 180000); // 比赛详情缓存3分钟
+    if (!data) {
+      const raw = await callAIStat('match', '/competitions/fixture', { matchId: id });
+      const matchs = raw.matchs || [];
+      if (matchs.length === 0) {
+        return res.status(404).json({ error: '未找到该比赛' });
+      }
+      data = mapAIStatMatch(matchs[0]);
+      setCache(cacheKey, data);
     }
-    res.json({ success: true, data: data.response[0] });
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取比赛详情失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -196,20 +482,30 @@ app.get('/api/football/fixture/:id', async (req, res) => {
 
 /**
  * 获取联赛列表
- * GET /api/football/leagues?country=England&season=2025
+ * GET /api/football/leagues?country_id=41
  */
 app.get('/api/football/leagues', async (req, res) => {
   try {
-    const { country, season, current } = req.query;
-    let endpoint = '/leagues?';
-    const params = [];
-    if (country) params.push(`country=${country}`);
-    if (season) params.push(`season=${season}`);
-    if (current) params.push(`current=${current}`);
-    endpoint += params.length > 0 ? params.join('&') : 'current=true';
-
-    const data = await callFootballAPI(endpoint);
-    res.json({ success: true, data: data.response });
+    const cacheKey = getCacheKey('get_leagues', {});
+    let data = getCached(cacheKey, 3600000); // 联赛列表缓存1小时
+    if (!data) {
+      const raw = await callAIStat('match', '/competitions/infos');
+      // AIStat 返回 { competitions: [...] }
+      // competitionType 是字符串 'league'/'cup'，当前接口全部是体育赛事
+      const allComps = raw.competitions || [];
+      const footballComps = allComps.map(c => ({
+        league_id: c.id,
+        league_name: c.name,
+        nameEn: c.nameEn || '',
+        country: c.country || '',
+        logo: c.logo || '',
+        type: c.competitionType,
+        currSeason: c.currSeason || '',
+      }));
+      data = footballComps;
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取联赛列表失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -219,15 +515,20 @@ app.get('/api/football/leagues', async (req, res) => {
 /**
  * 获取球队信息
  * GET /api/football/team/:id
+ * 注意：AIStat 没有专门的球队详情接口，返回基本信息
  */
 app.get('/api/football/team/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const data = await callFootballAPI(`/teams?id=${id}`);
-    if (!data.response || data.response.length === 0) {
-      return res.status(404).json({ error: '未找到该球队' });
+    const cacheKey = getCacheKey('team_info', { team_id: id });
+    let data = getCached(cacheKey, 600000);
+    if (!data) {
+      // AIStat 没有独立球队接口，通过赛事中的球队信息获取
+      // 返回提示信息，前端可后续用 AI 生成球队详情
+      data = { team_id: id, message: '球队详情暂由AI生成' };
+      setCache(cacheKey, data);
     }
-    res.json({ success: true, data: data.response[0] });
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取球队信息失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -236,17 +537,13 @@ app.get('/api/football/team/:id', async (req, res) => {
 
 /**
  * 获取球员信息
- * GET /api/football/player/:id?season=2025
+ * GET /api/football/player/:id
+ * 注意：AIStat 没有专门的球员接口，由前端 AI 生成
  */
 app.get('/api/football/player/:id', async (req, res) => {
   try {
     const { id } = req.params;
-    const { season } = req.query;
-    const data = await callFootballAPI(`/players?id=${id}&season=${season || 2025}`);
-    if (!data.response || data.response.length === 0) {
-      return res.status(404).json({ error: '未找到该球员' });
-    }
-    res.json({ success: true, data: data.response[0] });
+    res.json({ success: true, data: { player_id: id, message: '球员详情暂由AI生成' } });
   } catch (err) {
     console.error('获取球员信息失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -254,14 +551,22 @@ app.get('/api/football/player/:id', async (req, res) => {
 });
 
 /**
- * 获取比赛事件（进球、红黄牌、换人等）
+ * 获取比赛事件（进球/红黄牌/换人）
  * GET /api/football/events/:fixtureId
  */
 app.get('/api/football/events/:fixtureId', async (req, res) => {
   try {
     const { fixtureId } = req.params;
-    const data = await callFootballAPI(`/fixtures/events?fixture=${fixtureId}`);
-    res.json({ success: true, data: data.response });
+    const cacheKey = getCacheKey('match_events', { match_id: fixtureId });
+    let data = getCached(cacheKey, 60000); // 比赛事件缓存1分钟
+    if (!data) {
+      // 通过比赛详情获取事件信息
+      const raw = await callAIStat('match', '/competitions/fixture', { matchId: fixtureId });
+      const matchs = raw.matchs || [];
+      data = matchs.length > 0 ? matchs[0] : {};
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取比赛事件失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -269,14 +574,21 @@ app.get('/api/football/events/:fixtureId', async (req, res) => {
 });
 
 /**
- * 获取比赛统计
+ * 获取比赛统计（射门/控球率等）
  * GET /api/football/stats/:fixtureId
  */
 app.get('/api/football/stats/:fixtureId', async (req, res) => {
   try {
     const { fixtureId } = req.params;
-    const data = await callFootballAPI(`/fixtures/statistics?fixture=${fixtureId}`);
-    res.json({ success: true, data: data.response });
+    const cacheKey = getCacheKey('match_stats', { match_id: fixtureId });
+    let data = getCached(cacheKey, 60000); // 比赛统计缓存1分钟
+    if (!data) {
+      const raw = await callAIStat('match', '/matchs/v2/liveTeamStats', { matchId: fixtureId });
+      const matchs = raw.matchs || [];
+      data = matchs.length > 0 ? matchs[0] : {};
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
   } catch (err) {
     console.error('获取比赛统计失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -284,15 +596,14 @@ app.get('/api/football/stats/:fixtureId', async (req, res) => {
 });
 
 /**
- * 搜索球队
- * GET /api/football/search/teams?search=Arsenal
+ * 搜索球队（AIStat 无搜索接口，返回提示）
  */
 app.get('/api/football/search/teams', async (req, res) => {
   try {
     const { search } = req.query;
     if (!search) return res.status(400).json({ error: '缺少 search 参数' });
-    const data = await callFootballAPI(`/teams?search=${encodeURIComponent(search)}`);
-    res.json({ success: true, data: data.response });
+    // AIStat 没有搜索接口，返回空数组，前端可用 AI 替代
+    res.json({ success: true, data: [] });
   } catch (err) {
     console.error('搜索球队失败:', err.message);
     res.status(500).json({ error: err.message });
@@ -300,22 +611,303 @@ app.get('/api/football/search/teams', async (req, res) => {
 });
 
 /**
- * 搜索球员
- * GET /api/football/search/players?search=Messi&season=2025
+ * 搜索球员（AIStat 无搜索接口，返回提示）
  */
 app.get('/api/football/search/players', async (req, res) => {
   try {
-    const { search, season } = req.query;
+    const { search } = req.query;
     if (!search) return res.status(400).json({ error: '缺少 search 参数' });
-    const data = await callFootballAPI(`/players?search=${encodeURIComponent(search)}&season=${season || 2025}`);
-    res.json({ success: true, data: data.response });
+    // AIStat 没有搜索接口，返回空数组
+    res.json({ success: true, data: [] });
   } catch (err) {
     console.error('搜索球员失败:', err.message);
     res.status(500).json({ error: err.message });
   }
 });
 
+// ========== ESPN NBA 对接 ==========
+
+/**
+ * ESPN NBA 通用请求封装
+ * 免费，无需 API Key
+ * @param {string} path - API 路径，如 /apis/site/v2/sports/basketball/nba/scoreboard?dates=20260525
+ */
+function callESPNBA(path) {
+  const url = `https://site.api.espn.com${path}`;
+  console.log('[ESPNBA] 请求:', path);
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'Mozilla/5.0' } }, (res) => {
+      let data = '';
+      res.on('data', (chunk) => { data += chunk; });
+      res.on('end', () => {
+        try {
+          const json = JSON.parse(data);
+          resolve(json);
+        } catch (e) {
+          console.error('[ESPNBA] 解析失败:', data.slice(0, 300));
+          reject(new Error('ESPN 返回数据解析失败'));
+        }
+      });
+    });
+    req.on('error', reject);
+    req.setTimeout(15000, () => { req.destroy(); reject(new Error('ESPN 请求超时')); });
+    req.end();
+  });
+}
+
+/**
+ * 将 ESPN 比赛数据映射为前端统一格式
+ */
+function mapESPNGame(e) {
+  const c = e.competitions?.[0];
+  if (!c) return null;
+  const teams = {};
+  (c.competitors || []).forEach(t => {
+    const side = t.homeAway === 'home' ? 'home' : 'away';
+    teams[side] = t.team;
+  });
+  const status = e.status?.type?.state || 0;
+  // status: 0=未开始, 1=进行中, 2=已结束, 3=推迟/取消
+  const isLive = status === 1;
+  const isFinished = status === 2;
+  const homeScore = c.competitors?.[0]?.score ? parseInt(c.competitors[0].score) : null;
+  const awayScore = c.competitors?.[1]?.score ? parseInt(c.competitors[1].score) : null;
+  return {
+    id: e.id || e.uid || '',
+    leagueId: 'nba',
+    leagueName: 'NBA',
+    homeName: teams.home?.displayName || teams.home?.name || '',
+    homeLogo: teams.home?.logo || '',
+    awayName: teams.away?.displayName || teams.away?.name || '',
+    awayLogo: teams.away?.logo || '',
+    status: isLive ? 1 : (isFinished ? 3 : 0),
+    statusText: isLive ? '进行中' : (isFinished ? '已结束' : '未开始'),
+    statusClass: isLive ? 'live' : (isFinished ? 'finished' : 'not-started'),
+    homeScore: isFinished || isLive ? homeScore : null,
+    awayScore: isFinished || isLive ? awayScore : null,
+    matchTime: (e.date || '').replace('T', ' ').slice(0, 16),
+    timestamp: new Date(e.date || '').getTime(),
+    minute: isLive ? (e.status?.displayClock || '') : '',
+    isLive: isLive,
+  };
+}
+
+// ========== ESPN NBA 路由 ==========
+
+/**
+ * 获取 NBA 今日/指定日期比赛
+ * GET /api/nba/scoreboard?dates=20260525
+ * dates 格式: YYYYMMDD
+ */
+app.get('/api/nba/scoreboard', async (req, res) => {
+  try {
+    const { dates } = req.query;
+    const dateStr = dates || dateToYmd(new Date());
+    const cacheKey = getCacheKey('nba_scoreboard', { date: dateStr });
+    let data = getCached(cacheKey, 30000); // NBA 比分板缓存30秒
+    if (!data) {
+      data = await callESPNBA(`/apis/site/v2/sports/basketball/nba/scoreboard?dates=${dateStr}`);
+      setCache(cacheKey, data);
+    }
+    const events = (data.events || []).map(e => mapESPNGame(e)).filter(Boolean);
+    res.json({ success: true, data: events });
+  } catch (err) {
+    console.error('[NBA] 获取比分板失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取 NBA 球队信息
+ * GET /api/nba/team/:abbr - abbr 如 LAL, GSW
+ */
+app.get('/api/nba/team/:abbr', async (req, res) => {
+  try {
+    const { abbr } = req.params;
+    const cacheKey = getCacheKey('nba_team', { abbr });
+    let data = getCached(cacheKey, 600000); // NBA 球队缓存10分钟
+    if (!data) {
+      data = await callESPNBA(`/apis/site/v2/sports/basketball/nba/teams/${abbr.toLowerCase()}`);
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data: data.team || data });
+  } catch (err) {
+    console.error('[NBA] 获取球队失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ========== AIStat 专属路由（赔率/竞彩/情报/阵容/积分榜）==========
+
+/**
+ * 获取指数赔率（欧赔/亚盘/大小球）
+ * GET /api/football/odds?date=20260527&competitionId=1
+ */
+app.get('/api/football/odds', async (req, res) => {
+  try {
+    const { date, competitionId } = req.query;
+    const dateStr = date || dateToYmd(new Date());
+    const params = { date: dateStr };
+    if (competitionId) params.competitionId = competitionId;
+
+    const cacheKey = getCacheKey('mainOdds', params);
+    let data = getCached(cacheKey, 300000); // 赔率缓存5分钟
+    if (!data) {
+      const raw = await callAIStat('zhishu', '/zhishu/v1/mainOdds', params);
+      data = raw.mainOdds || [];
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error('获取指数赔率失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取竞彩足球赔率
+ * GET /api/football/lottery
+ */
+app.get('/api/football/lottery', async (req, res) => {
+  try {
+    const cacheKey = getCacheKey('jczqOdds', {});
+    let data = getCached(cacheKey, 300000); // 竞彩缓存5分钟
+    if (!data) {
+      const raw = await callAIStat('lottery', '/lotteries/jczqOdds');
+      data = raw.jczqOdds || [];
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error('获取竞彩赔率失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取情报数据（伤停/战力分析等）
+ * GET /api/football/intel?date=20260527
+ */
+app.get('/api/football/intel', async (req, res) => {
+  try {
+    const { date } = req.query;
+    const dateStr = date || dateToYmd(new Date());
+
+    const cacheKey = getCacheKey('qingbao', { date: dateStr });
+    let data = getCached(cacheKey, 300000);
+    if (!data) {
+      const raw = await callAIStat('zhishu', '/qingbao/infos', { date: dateStr });
+      data = raw.qingbao || [];
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error('获取情报数据失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取预测首发阵容
+ * GET /api/football/lineup?matchIds=768331,768332
+ */
+app.get('/api/football/lineup', async (req, res) => {
+  try {
+    const { matchIds } = req.query;
+    if (!matchIds) return res.status(400).json({ error: '缺少 matchIds 参数' });
+
+    const cacheKey = getCacheKey('previewStarters', { matchIds });
+    let data = getCached(cacheKey, 300000);
+    if (!data) {
+      const raw = await callAIStat('match', '/matchs/previewStarters', { matchIds });
+      data = raw.matchs || [];
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error('获取首发阵容失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+/**
+ * 获取积分榜
+ * GET /api/football/table?competitionId=1&season=25-26
+ */
+app.get('/api/football/table', async (req, res) => {
+  try {
+    const { competitionId, season } = req.query;
+    if (!competitionId) return res.status(400).json({ error: '缺少 competitionId 参数' });
+
+    const params = { competitionId };
+    if (season) params.season = season;
+
+    const cacheKey = getCacheKey('leagueTables', params);
+    let data = getCached(cacheKey, 600000); // 积分榜缓存10分钟
+    if (!data) {
+      const raw = await callAIStat('match', '/competitions/leagueTables', params);
+      data = raw.leagueTables || [];
+      setCache(cacheKey, data);
+    }
+    res.json({ success: true, data });
+  } catch (err) {
+    console.error('获取积分榜失败:', err.message);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ========== 缓存管理路由 ==========
+
+/**
+ * 查看缓存状态（调试用，上线前删除）
+ */
+app.get('/api/cache/status', (req, res) => {
+  const keys = Object.keys(cache);
+  res.json({
+    cacheCount: keys.length,
+    keys: keys,
+    entries: keys.map(k => ({ key: k, age: Date.now() - cache[k].time + 'ms' })),
+  });
+});
+
+/**
+ * 清除缓存（调试用，上线前删除）
+ */
+app.get('/api/cache/clear', (req, res) => {
+  Object.keys(cache).forEach(k => delete cache[k]);
+  res.json({ success: true, message: '缓存已清除' });
+});
+
+/**
+ * API 直连调试
+ * GET /api/debug/football-test?endpoint=/competitions/queryFixtureByDate&beginDate=20260527&endDate=20260527
+ */
+app.get('/api/debug/football-test', async (req, res) => {
+  try {
+    const endpoint = req.query.endpoint || '/competitions/infos';
+    const extraParams = { ...req.query };
+    delete extraParams.endpoint;
+    const data = await callAIStat('match', endpoint, extraParams);
+    res.json({ success: true, endpoint, params: extraParams, data });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // ========== 路由 ==========
+
+/**
+ * 版本标记（用于确认部署是否生效）
+ */
+const DEPLOY_VERSION = '2026-05-28-v7-size-limit';
+app.get('/api/version', (req, res) => {
+  res.json({
+    version: DEPLOY_VERSION,
+    nodeEnv: process.env.NODE_ENV || 'unknown',
+    hasSplitDateRange: typeof splitDateRange === 'function',
+    time: new Date().toISOString(),
+  });
+});
 
 /**
  * 健康检查

@@ -16,7 +16,7 @@ Page({
     schedule: [],
     teamStats: [],
     hasAd: false,
-  },
+    isPreviewData: true,  // 标记当前为预览数据
 
   onLoad() {
     this.loadData();

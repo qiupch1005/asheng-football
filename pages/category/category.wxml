@@ -1,33 +1,69 @@
-﻿<!-- 分类页 - 联赛网格 -->
+<!-- 分类页 - 精简版：顶级赛事 + 热门联赛 + 其他联赛入口 -->
 <view class="category-page">
+
   <!-- 顶部 -->
   <view class="page-header">
     <text class="page-title">{{typeName}}</text>
   </view>
 
-  <!-- 联赛网格 -->
-  <view class="league-grid">
-    <view
-      class="league-item"
-      wx:for="{{leagues}}"
-      wx:key="id"
-      bindtap="goMatchList"
-      data-league="{{item}}"
-    >
-      <view class="league-logo-wrap">
-        <image
-          class="league-logo"
-          src="{{item.logo || '/static/icons/default-league.png'}}"
-          mode="aspectFit"
-          lazy-load
-        />
-      </view>
-      <text class="league-name">{{item.name}}</text>
-    </view>
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-hint">
+    <text>加载中...</text>
   </view>
 
-  <view wx:if="{{leagues.length === 0}}" class="empty-hint">
-    <text class="text-secondary">暂无联赛数据</text>
+  <!-- 错误 -->
+  <view wx:if="{{!loading && errorMsg}}" class="error-hint">
+    <text class="text-secondary">{{errorMsg}}</text>
+    <text class="retry-text" bindtap="loadLeagues">点击重试</text>
+  </view>
+
+  <!-- 有数据 -->
+  <view wx:if="{{!loading && !errorMsg}}">
+
+    <!-- ===== 顶级赛事（权重10） ===== -->
+    <view wx:if="{{topLeagues.length > 0}}" class="section-block">
+      <view class="section-title">顶级赛事</view>
+      <view class="name-grid-4">
+        <view
+          wx:for="{{topLeagues}}"
+          wx:key="id"
+          class="name-card top-card"
+          bindtap="goMatchList"
+          data-league="{{item}}"
+        >
+          <text class="name-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 热门联赛（权重8） ===== -->
+    <view wx:if="{{hotLeagues.length > 0}}" class="section-block">
+      <view class="section-title">热门联赛</view>
+      <view class="name-grid-3">
+        <view
+          wx:for="{{hotLeagues}}"
+          wx:key="id"
+          class="name-card hot-card"
+          bindtap="goMatchList"
+          data-league="{{item}}"
+        >
+          <text class="name-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 其他联赛入口 ===== -->
+    <view class="section-block">
+      <view class="section-title">更多联赛</view>
+      <view class="explorer-card" bindtap="goLeagueExplorer">
+        <view class="explorer-info">
+          <text class="explorer-title">浏览全部联赛</text>
+          <text class="explorer-desc">按大洲 · 国家 · 男女足分级查看</text>
+        </view>
+        <text class="explorer-arrow">→</text>
+      </view>
+    </view>
+
   </view>
 
   <!-- 广告位 -->
@@ -35,6 +71,6 @@
 
   <!-- 免责声明 -->
   <view class="disclaimer">
-    <text class="disclaimer-text">【声明】 本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
+    <text class="disclaimer-text">【声明】本应用所有分析内容均由AI生成，仅供参考，不构成任何投注建议。严禁利用本应用进行违法赌博活动。未经授权，禁止复制、模仿或盗用本应用任何内容与设计。</text>
   </view>
 </view>

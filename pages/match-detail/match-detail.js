@@ -1,5 +1,8 @@
 // 对阵详情页逻辑
+const { callServer } = require('../../utils/request');
 const { formatMatchTime, formatMatchStatus, isMatchLive } = require('../../utils/format');
+const { getLeagueWeight } = require('../../config/league-weights');
+const { mapApiMatch } = require('../../utils/match');
 
 Page({
   data: {
@@ -8,12 +11,28 @@ Page({
     liveEvents: [],
     isFollowed: false,
     hasAd: false,
+    loading: true,
+    errorMsg: '',
   },
 
   onLoad(options) {
-    const matchId = options.id || '1';
+    const matchId = options.id || '';
     this.setData({ matchId });
-    this.loadMatchDetail();
+    if (!matchId) {
+      this.setData({ loading: false, errorMsg: '缺少比赛ID' });
+      return;
+    }
+    // 先从 app 缓存读取（避免 API-FOOTBALL 单条查询 404）
+    const app = getApp();
+    const cached = app.globalData.matchCache?.[matchId];
+    if (cached) {
+      console.log('[比赛详情] 命中缓存:', cached.homeName, 'vs', cached.awayName);
+      this.setData({ match: cached, loading: false });
+      // 缓存命中也尝试刷新（静默），但用短超时
+      this.loadMatchDetail(true);
+    } else {
+      this.loadMatchDetail();
+    }
   },
 
   onShow() {
@@ -33,32 +52,35 @@ Page({
 
   /**
    * 加载比赛详情
+   * @param {boolean} silent - 静默刷新（不显示 loading）
    */
-  async loadMatchDetail() {
+  async loadMatchDetail(silent = false) {
+    if (!silent) this.setData({ loading: true, errorMsg: '' });
     try {
-      // 后期接入云函数
-      // const result = await callFunction('get-match-detail', { match_id: this.data.matchId });
+      const raw = await callServer(`/api/football/fixture/${this.data.matchId}`, null, 'GET');
+      console.log('[比赛详情] 原始返回:', typeof raw, JSON.stringify(raw).slice(0, 400));
 
-      // 模拟数据
-      const mock = {
-        id: this.data.matchId,
-        leagueName: '英超',
-        homeName: '曼联',
-        homeLogo: '',
-        awayName: '利物浦',
-        awayLogo: '',
-        status: 0,
-        statusText: '未开赛',
-        statusClass: 'upcoming',
-        homeScore: null,
-        awayScore: null,
-        matchTime: formatMatchTime(new Date(Date.now() + 3600000 * 3).toISOString(), 'full'),
-        minute: 0,
-        isLive: false,
-      };
-      this.setData({ match: mock });
+      if (raw && raw.error) {
+        throw new Error(raw.error);
+      }
+
+      const m = raw?.data || raw;
+      if (!m) {
+        throw new Error('返回数据为空');
+      }
+
+      const match = mapApiMatch(m, this.data.matchId);
+      // 更新缓存
+      const app = getApp();
+      app.globalData.matchCache = app.globalData.matchCache || {};
+      app.globalData.matchCache[this.data.matchId] = match;
+      this.setData({ match, loading: false });
     } catch (err) {
-      console.error('加载详情失败:', err);
+      console.error('[比赛详情] 加载失败:', err.message);
+      // 静默刷新失败不显示错误（已经有缓存数据）
+      if (!silent) {
+        this.setData({ loading: false, errorMsg: '加载失败，点击重试' });
+      }
     }
   },
 

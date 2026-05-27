@@ -76,7 +76,52 @@ function request(url, method = 'GET', data = {}) {
   });
 }
 
+// 云托管配置
+const CLOUD_ENV = 'prod-d9grr1fxj6b00f030';
+const CLOUD_SERVICE = 'express-lxtz';
+
+/**
+ * 通用云托管请求（callContainer 方式）
+ * @param {string} path - 接口路径
+ * @param {object} data - 请求数据（GET时传null）
+ * @param {string} method - 请求方法，默认 POST
+ * @returns {Promise<any>}
+ */
+function callServer(path, data, method = 'POST') {
+  return new Promise((resolve, reject) => {
+    const options = {
+      config: { env: CLOUD_ENV },
+      path: path,
+      header: {
+        'X-WX-SERVICE': CLOUD_SERVICE,
+        'Content-Type': 'application/json',
+      },
+      method: method,
+      success(res) {
+        if (res.data && res.data.success !== undefined) {
+          if (res.data.success) {
+            resolve(res.data.content || res.data.data);
+          } else {
+            reject(new Error(res.data.error || '服务请求失败'));
+          }
+        } else if (res.statusCode >= 400) {
+          // HTTP 错误码但没有 success 字段（如服务端 500 直接返回 {error: "xxx"}）
+          reject(new Error(res.data?.error || `HTTP ${res.statusCode}`));
+        } else {
+          resolve(res.data);
+        }
+      },
+      fail(err) {
+        reject(new Error('云托管请求失败: ' + err.errMsg));
+      },
+    };
+    if (data && method === 'POST') options.data = data;
+    wx.cloud.callContainer(options);
+  });
+}
+
 module.exports = {
   callFunction,
   request,
+  callServer,
 };

@@ -3,6 +3,11 @@
   联赛选择 + 积分榜/射手榜/赛程表/球队数据
 -->
 <view class="data-page">
+  <!-- 预览数据提示 -->
+  <view wx:if="{{isPreviewData}}" class="preview-banner">
+    <text class="preview-banner-text">以下为示例数据，正式数据即将接入</text>
+  </view>
+
   <!-- 联赛选择器（横向滑动） -->
   <scroll-view class="league-scroll" scroll-x enhanced show-scrollbar="{{false}}">
     <view class="league-tabs">

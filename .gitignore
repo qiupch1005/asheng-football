@@ -15,3 +15,8 @@ desktop.ini
 
 # 微信开发者工具本地缓存
 .miniprogram/
+
+# 压缩包/构建产物
+*.zip
+cloud-server/*.zip
+cloud-server-v2.zip

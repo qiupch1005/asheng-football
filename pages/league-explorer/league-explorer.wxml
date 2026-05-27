@@ -1,0 +1,128 @@
+<!-- 联赛分级浏览页：洲 → 国家 → 联赛 -->
+<view class="explorer-page">
+
+  <!-- 加载中 -->
+  <view wx:if="{{loading}}" class="loading-hint">
+    <text>加载中...</text>
+  </view>
+
+  <!-- ===== 第一级：大洲列表 ===== -->
+  <view wx:if="{{!loading && viewMode === 'continent'}}">
+    <view class="page-header">
+      <text class="page-title">选择大洲</text>
+    </view>
+    <view class="continent-list">
+      <view
+        wx:for="{{continents}}"
+        wx:key="name"
+        class="continent-card"
+        bindtap="onContinentTap"
+        data-index="{{index}}"
+      >
+        <view class="continent-info">
+          <text class="continent-name">{{item.name}}</text>
+          <text class="continent-count">{{item.countryCount}}个国家 · {{item.leagueCount}}个联赛</text>
+        </view>
+        <text class="continent-arrow">→</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 第二级：某大洲详情（大联赛 + 国家列表） ===== -->
+  <view wx:if="{{!loading && viewMode === 'country'}}">
+    <!-- 返回按钮 -->
+    <view class="back-bar" bindtap="backToContinents">
+      <text class="back-arrow">←</text>
+      <text class="back-text">返回大洲</text>
+    </view>
+
+    <view class="page-header">
+      <text class="page-title">{{currentContinent}}</text>
+    </view>
+
+    <!-- 洲际赛事区块 -->
+    <view wx:if="{{majorLeagues.length > 0}}" class="section-block">
+      <view class="section-title">洲际赛事</view>
+      <view class="name-grid-3">
+        <view
+          wx:for="{{majorLeagues}}"
+          wx:key="id"
+          class="name-card"
+          bindtap="goMatchList"
+          data-league="{{item}}"
+        >
+          <text class="name-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 国家列表 -->
+    <view class="section-block">
+      <view class="section-title">国家/地区</view>
+      <view class="country-list">
+        <view
+          wx:for="{{countries}}"
+          wx:key="name"
+          class="country-card"
+          bindtap="onCountryTap"
+          data-index="{{index}}"
+        >
+          <text class="country-name">{{item.name}}</text>
+          <text class="country-count">{{item.leagueCount}}个联赛</text>
+          <text class="country-arrow">→</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ===== 第三级：某国家的联赛（分男女足） ===== -->
+  <view wx:if="{{!loading && viewMode === 'league'}}">
+    <!-- 返回按钮 -->
+    <view class="back-bar" bindtap="backToCountries">
+      <text class="back-arrow">←</text>
+      <text class="back-text">返回 {{currentContinent}}</text>
+    </view>
+
+    <view class="page-header">
+      <text class="page-title">{{currentCountry}}</text>
+    </view>
+
+    <!-- 男足联赛 -->
+    <view wx:if="{{menLeagues.length > 0}}" class="section-block">
+      <view class="section-title">男足联赛</view>
+      <view class="name-grid-3">
+        <view
+          wx:for="{{menLeagues}}"
+          wx:key="id"
+          class="name-card"
+          bindtap="goMatchList"
+          data-league="{{item}}"
+        >
+          <text class="name-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 女足联赛 -->
+    <view wx:if="{{womenLeagues.length > 0}}" class="section-block">
+      <view class="section-title">女足联赛</view>
+      <view class="name-grid-3">
+        <view
+          wx:for="{{womenLeagues}}"
+          wx:key="id"
+          class="name-card women-card"
+          bindtap="goMatchList"
+          data-league="{{item}}"
+        >
+          <text class="name-text">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空状态 -->
+    <view wx:if="{{menLeagues.length === 0 && womenLeagues.length === 0}}" class="empty-hint">
+      <text>暂无联赛数据</text>
+    </view>
+  </view>
+
+</view>

@@ -1,75 +1,157 @@
-/* 分类页样式 */
+/* 分类页样式 - 精简版（卡片只显示名称） */
+.category-page {
+  padding-bottom: 40rpx;
+  min-height: 100vh;
+  background-color: var(--color-bg-page, #0d0d0d);
+}
+
 .page-header {
   padding: 20rpx 32rpx;
   padding-top: calc(20rpx + env(safe-area-inset-top));
 }
 
 .page-title {
-  font-size: 38rpx;
+  font-size: 40rpx;
   font-weight: bold;
-  color: var(--color-text-primary);
+  color: var(--color-text-primary, #ffffff);
 }
 
-.league-grid {
+/* 区块 */
+.section-block {
+  margin-bottom: 32rpx;
+  padding: 0 24rpx;
+}
+
+.section-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text-primary, #ffffff);
+  margin-bottom: 16rpx;
+  padding-left: 8rpx;
+}
+
+/* 名称卡片网格 - 4列（顶级赛事） */
+.name-grid-4 {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20rpx;
-  padding: 20rpx 24rpx;
-}
-
-.league-item {
-  background-color: var(--color-bg-card);
-  border-radius: 16rpx;
-  padding: 28rpx 16rpx;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  grid-template-columns: repeat(4, 1fr);
   gap: 16rpx;
 }
 
-.league-item:active {
-  opacity: 0.7;
+/* 名称卡片网格 - 3列（热门联赛） */
+.name-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
 }
 
-.league-logo-wrap {
-  width: 80rpx;
-  height: 80rpx;
+/* 名称卡片 */
+.name-card {
+  background-color: var(--color-bg-card, #1a1a1a);
   border-radius: 16rpx;
-  background-color: var(--color-bg-card-light);
+  padding: 28rpx 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  min-height: 80rpx;
 }
 
-.league-logo {
-  width: 60rpx;
-  height: 60rpx;
+.name-card:active {
+  opacity: 0.7;
 }
 
-.league-name {
+/* 顶级赛事卡片 */
+.top-card {
+  background: linear-gradient(135deg, #2a1810 0%, #1a1a1a 100%);
+  border: 1rpx solid rgba(234, 179, 8, 0.2);
+}
+
+/* 热门联赛卡片 */
+.hot-card {
+  background: linear-gradient(135deg, #1a202c 0%, #1a1a1a 100%);
+  border: 1rpx solid rgba(59, 130, 246, 0.2);
+}
+
+.name-text {
   font-size: 26rpx;
-  color: var(--color-text-primary);
+  font-weight: 600;
+  color: var(--color-text-primary, #ffffff);
   text-align: center;
+  line-height: 1.3;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 100%;
 }
 
+/* 其他联赛入口卡片 */
+.explorer-card {
+  background-color: var(--color-bg-card, #1a1a1a);
+  border-radius: 16rpx;
+  padding: 28rpx 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.explorer-card:active {
+  opacity: 0.7;
+}
+
+.explorer-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.explorer-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: var(--color-text-primary, #ffffff);
+}
+
+.explorer-desc {
+  font-size: 24rpx;
+  color: var(--color-white-50, rgba(255,255,255,0.5));
+}
+
+.explorer-arrow {
+  font-size: 36rpx;
+  color: var(--color-white-50, rgba(255,255,255,0.5));
+}
+
+/* 加载/错误 */
+.loading-hint,
+.error-hint {
+  text-align: center;
+  padding: 100rpx 0;
+  color: var(--color-white-50, rgba(255,255,255,0.5));
+  font-size: 28rpx;
+}
+
+.error-hint .text-secondary {
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.retry-text {
+  color: #EAB308;
+  font-size: 28rpx;
+}
+
+/* 广告位 */
 .ad-area {
-  margin: 20rpx 24rpx;
+  margin: 16rpx 24rpx;
   min-height: 10rpx;
 }
 
+/* 免责声明 */
 .disclaimer {
-  padding: 30rpx 24rpx;
+  padding: 30rpx 32rpx;
   text-align: center;
 }
 
 .disclaimer-text {
   font-size: 20rpx;
-  color: var(--color-white-50);
+  color: var(--color-white-50, rgba(255,255,255,0.5));
   line-height: 1.6;
-}
-
-.empty-hint {
-  text-align: center;
-  padding: 80rpx 0;
 }

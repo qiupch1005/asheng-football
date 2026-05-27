@@ -1,9 +1,16 @@
-// 分类页逻辑
+// 分类页逻辑 - 精简版：只展示顶级赛事 + 热门联赛 + 其他联赛入口
+const app = getApp();
+const { cachedServerGet, CACHE_TTL } = require('../../utils/cache');
+const { processLeaguesStrict, processLeaguesFull } = require('../../utils/league-filter');
+
 Page({
   data: {
     type: '',
     typeName: '',
-    leagues: [],
+    loading: true,
+    errorMsg: '',
+    topLeagues: [],      // 权重 10
+    hotLeagues: [],      // 权重 8
     hasAd: false,
   },
 
@@ -21,44 +28,87 @@ Page({
   },
 
   async loadLeagues() {
-    // 后期接入云函数
-    // const result = await callFunction('get-leagues', { type: this.data.type });
+    this.setData({ loading: true, errorMsg: '' });
+    try {
+      if (this.data.type === 'basketball') {
+        this.setData({
+          topLeagues: [],
+          hotLeagues: [{ id: 'nba', name: 'NBA', logo: '', country: '美国', weight: 8 }],
+          loading: false,
+        });
+        return;
+      }
 
-    // 模拟数据
-    const leaguesMap = {
-      football: [
-        { id: 1, name: '英超', logo: '' },
-        { id: 2, name: '西甲', logo: '' },
-        { id: 3, name: '意甲', logo: '' },
-        { id: 4, name: '法甲', logo: '' },
-        { id: 5, name: '德甲', logo: '' },
-        { id: 6, name: '欧冠', logo: '' },
-        { id: 7, name: '欧联', logo: '' },
-        { id: 8, name: '世界杯', logo: '' },
-        { id: 9, name: '欧洲杯', logo: '' },
-        { id: 10, name: '中超', logo: '' },
-        { id: 11, name: '日职联', logo: '' },
-        { id: 12, name: '韩职联', logo: '' },
-      ],
-      basketball: [
-        { id: 101, name: 'NBA', logo: '' },
-        { id: 102, name: 'CBA', logo: '' },
-        { id: 103, name: '欧冠篮球', logo: '' },
-        { id: 104, name: 'NBA季前赛', logo: '' },
-      ],
-      other: [
-        { id: 201, name: '网球', logo: '' },
-        { id: 202, name: '乒乓球', logo: '' },
-        { id: 203, name: '排球', logo: '' },
-      ],
-    };
-    this.setData({ leagues: leaguesMap[this.data.type] || [] });
+      if (this.data.type === 'other') {
+        this.setData({
+          topLeagues: [],
+          hotLeagues: [
+            { id: 'tennis', name: '网球', logo: '', country: '国际', weight: 8 },
+            { id: 'badminton', name: '羽毛球', logo: '', country: '国际', weight: 8 },
+            { id: 'tabletennis', name: '乒乓球', logo: '', country: '国际', weight: 8 },
+            { id: 'billiards', name: '台球', logo: '', country: '国际', weight: 8 },
+            { id: 'volleyball', name: '排球', logo: '', country: '国际', weight: 8 },
+          ],
+          loading: false,
+        });
+        return;
+      }
+
+      // 足球：从 AIStat 获取联赛列表（带缓存1小时）
+      const cacheKey = 'category_leagues_all';
+      const { data: raw } = await cachedServerGet(cacheKey, '/api/football/leagues', CACHE_TTL.leagueList);
+      console.log('[分类页] AIStat 原始返回:', Array.isArray(raw) ? raw.length : '非数组');
+
+      let allComps = [];
+      if (Array.isArray(raw)) {
+        allComps = raw;
+      } else if (raw?.data && Array.isArray(raw.data)) {
+        allComps = raw.data;
+      }
+
+      // 严格白名单过滤：只给 category 页展示用（顶级+热门）
+      const displayLeagues = processLeaguesStrict(allComps);
+      const topLeagues = displayLeagues.filter(l => l.weight >= 10);
+      const hotLeagues = displayLeagues.filter(l => l.weight === 8);
+
+      // 全量过滤：给 explorer 页用（所有权重>0的联赛）
+      const allLeagues = processLeaguesFull(allComps);
+
+      console.log('[分类页] 展示:', displayLeagues.length, '顶级:', topLeagues.length, '热门:', hotLeagues.length, '全量:', allLeagues.length);
+
+      // 存全局，给 explorer 用
+      app.globalData.allLeagues = allLeagues;
+
+      this.setData({
+        topLeagues,
+        hotLeagues,
+        loading: false,
+      });
+    } catch (err) {
+      console.warn('[分类页] 加载失败:', err.message);
+      this.setData({
+        loading: false,
+        errorMsg: '加载失败，点击重试',
+      });
+    }
   },
 
   goMatchList(e) {
     const league = e.currentTarget.dataset.league;
+    const now = new Date();
+    const from = new Date(now.getTime() - 14 * 86400000);
+    const to = new Date(now.getTime() + 7 * 86400000);
+    const fromStr = from.getFullYear() + '-' + String(from.getMonth()+1).padStart(2,'0') + '-' + String(from.getDate()).padStart(2,'0');
+    const toStr = to.getFullYear() + '-' + String(to.getMonth()+1).padStart(2,'0') + '-' + String(to.getDate()).padStart(2,'0');
+
     wx.navigateTo({
-      url: `/pages/match-list/match-list?leagueId=${league.id}&leagueName=${league.name}`
+      url: `/pages/match-list/match-list?leagueId=${league.id}&leagueName=${encodeURIComponent(league.name)}&from=${fromStr}&to=${toStr}`
+    });
+  },
+
+  goLeagueExplorer() {
+    wx.navigateTo({
+      url: '/pages/league-explorer/league-explorer'
     });
   },
 });

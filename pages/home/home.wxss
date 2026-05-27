@@ -261,7 +261,8 @@
 .other-icon { background-color: rgba(255, 215, 0, 0.15); }
 
 .category-emoji { font-size: 48rpx; }
-.category-name { font-size: 28rpx; color: var(--color-text-primary); font-weight: 600; }
+.category-name { font-size: 28rpx; color: var(--color-text-primary); font-weight: 600; margin-top: 8rpx; }
+.category-desc { font-size: 22rpx; color: var(--color-text-secondary); margin-top: 4rpx; }
 
 /* 更多比赛列表 */
 .match-list {
@@ -376,4 +377,172 @@
 .empty-hint {
   text-align: center;
   padding: 60rpx 0;
+}
+
+/* 加载动画 */
+.loading-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16rpx;
+  padding: 60rpx 0;
+}
+
+.loading-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  animation: dotBounce 1.2s infinite ease-in-out;
+}
+
+.loading-dot:nth-child(2) { animation-delay: 0.2s; }
+.loading-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes dotBounce {
+  0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+  40% { transform: scale(1); opacity: 1; }
+}
+
+/* 全部比赛列表 */
+.match-card {
+  background-color: var(--color-bg-card);
+  border-radius: 16rpx;
+  padding: 24rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.match-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.match-team {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.match-team.away {
+  /* 客队，保持对称 */
+}
+
+.match-logo {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  background-color: var(--color-bg-card-light);
+}
+
+.match-team-name {
+  font-size: 32rpx;
+  color: var(--color-text-primary);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200rpx;
+}
+
+.match-score-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 120rpx;
+}
+
+.match-score {
+  font-size: 44rpx;
+  font-weight: bold;
+  color: var(--color-primary);
+}
+
+.match-minute {
+  font-size: 28rpx;
+  color: var(--color-danger);
+  margin-top: 4rpx;
+}
+
+.match-time-text {
+  font-size: 28rpx;
+  color: var(--color-text-secondary);
+}
+
+.live-badge-small {
+  position: absolute;
+  top: 0;
+  right: 0;
+  background-color: var(--color-danger);
+  color: #fff;
+  font-size: 22rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 0 16rpx 0 12rpx;
+}
+
+/* 近期完赛 */
+.finished-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.finished-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx 24rpx;
+  background-color: var(--color-bg-card);
+  border-radius: 16rpx;
+}
+
+.finished-league {
+  width: 140rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.finished-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+}
+
+.finished-team {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--color-text-primary);
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.finished-score {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: var(--color-text-secondary);
+  min-width: 100rpx;
+  text-align: center;
+}
+
+.finished-time {
+  width: 160rpx;
+  font-size: 24rpx;
+  color: var(--color-text-secondary);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* 底部间距 */
+.page-bottom-gap {
+  height: 40rpx;
 }

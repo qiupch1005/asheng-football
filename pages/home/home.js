@@ -1,13 +1,19 @@
-// 首页逻辑
-const { callFunction } = require('../../utils/request');
+const { callServer, callFunction } = require('../../utils/request');
 const { formatMatchTime, formatMatchStatus, isMatchLive, formatDateSmart } = require('../../utils/format');
+const { getLeagueWeight, HOT_THRESHOLD, isValidMatchYear } = require('../../config/league-weights');
+const { mapApiMatch } = require('../../utils/match');
+const { cachedServerGet, formatAge, CACHE_TTL } = require('../../utils/cache');
 
 Page({
   data: {
     hotMatches: [],
+    recentFinished: [],  // 近期完赛
     moreMatches: [],
     searchKeyword: '',
     searchSuggestions: [],
+    loading: false,
+    lastUpdateTime: '',  // 上次数据更新时间
+    fromCache: false,    // 是否来自缓存
     hasAd: {
       homeBottom: false,
     },
@@ -17,6 +23,16 @@ Page({
   },
 
   onLoad() {
+    // 清除旧的 fixtures 缓存，避免空数据缓存干扰
+    const { remove } = require('../../utils/cache');
+    try {
+      const keys = wx.getStorageInfoSync().keys || [];
+      keys.forEach(k => {
+        if (k.startsWith('home_fixtures_')) remove(k);
+      });
+      console.log('[首页] 已清除 fixtures 缓存');
+    } catch (e) {}
+
     this.loadMatches();
     this.checkAdConfig();
   },
@@ -27,34 +43,121 @@ Page({
   },
 
   onPullDownRefresh() {
-    this.loadMatches().then(() => {
+    this.loadMatches(true).then(() => {
       wx.stopPullDownRefresh();
     });
   },
 
   /**
-   * 加载比赛数据
+   * 加载比赛数据（带本地缓存）
+   * @param {boolean} forceRefresh - 是否强制刷新（下拉刷新时传 true）
    */
-  async loadMatches() {
+  async loadMatches(forceRefresh = false) {
+    this.setData({ loading: true });
     try {
-      // 后期接入云函数
-      // const result = await callFunction('get-matches', {
-      //   date: 'today',
-      //   status: 'all'
-      // });
+      // 前3天 + 后3天（首页只展示近期赛事，范围太大会导致数据量爆炸）
+      const today = new Date();
+      const from = new Date(today.getTime() - 3 * 86400000);
+      const to = new Date(today.getTime() + 3 * 86400000);
+      const fromStr = from.getFullYear() + '-' + String(from.getMonth()+1).padStart(2,'0') + '-' + String(from.getDate()).padStart(2,'0');
+      const toStr = to.getFullYear() + '-' + String(to.getMonth()+1).padStart(2,'0') + '-' + String(to.getDate()).padStart(2,'0');
 
-      // 开发期模拟数据
-      const mockData = this.getMockMatches();
-      const hot = mockData.slice(0, 2);
-      const more = mockData.slice(2);
+      // 使用缓存请求
+      const cacheKey = 'home_fixtures_' + fromStr + '_' + toStr;
+      const url = `/api/football/fixtures?from=${fromStr}&to=${toStr}${forceRefresh ? '&refresh=1' : ''}`;
+      console.log('[首页] 请求:', url);
+      const { data: raw, fromCache } = await cachedServerGet(cacheKey, url, CACHE_TTL.fixtures, forceRefresh);
 
-      this.setData({
-        hotMatches: hot,
-        moreMatches: more,
+      console.log('[首页] 数据来源:', fromCache ? '缓存' : '网络', '原始数据类型:', typeof raw, Array.isArray(raw) ? '数组长度:' + raw.length : '');
+      if (raw && !Array.isArray(raw)) {
+        console.log('[首页] 原始数据 keys:', Object.keys(raw));
+      }
+
+      const arr = Array.isArray(raw) ? raw : (raw?.data || []);
+      console.log('[首页] 解析后数组长度:', arr.length);
+      if (arr.length > 0) {
+        console.log('[首页] 原始第一条:', JSON.stringify(arr[0]).slice(0, 300));
+      }
+
+      let allMatches = arr.map(m => mapApiMatch(m)).filter(Boolean);
+      console.log('[首页] mapApiMatch 后:', allMatches.length);
+
+      // 过滤过期脏数据：超过48小时前但状态仍是未开赛(status=0)的，直接扔掉
+      const now = Date.now();
+      const STALE_HOURS = 48;
+      const beforeStale = allMatches.length;
+      allMatches = allMatches.filter(m => {
+        const isStale = (now - m.timestamp) > (STALE_HOURS * 3600000) && m.status === 0;
+        if (isStale) console.log('[首页] 过滤过期比赛:', m.leagueName, m.matchTime, 'status=', m.status);
+        return !isStale;
       });
-    } catch (err) {
-      console.error('加载比赛失败:', err);
+      if (beforeStale !== allMatches.length) {
+        console.log('[首页] 过期过滤前:', beforeStale, '过滤后:', allMatches.length);
+      }
+
+      // 过滤跨年份脏数据（API 经常返回去年/明年的数据）
+      const beforeYearFilter = allMatches.length;
+      allMatches = allMatches.filter(m => {
+        const valid = isValidMatchYear(m.timestamp, 1);
+        if (!valid) console.log('[首页] 过滤跨年份数据:', m.leagueName, m.matchTime, 'timestamp=', m.timestamp);
+        return valid;
+      });
+      if (beforeYearFilter !== allMatches.length) {
+        console.log('[首页] 年份过滤前:', beforeYearFilter, '过滤后:', allMatches.length);
+      }
+
+      console.log('[首页] 合并后比赛数:', allMatches.length);
+      if (allMatches.length > 0) {
+        console.log('[首页] 第一条数据:', JSON.stringify(allMatches[0]).slice(0, 300));
+      }
+
+      // 分离：未完赛 vs 已完赛
+      const upcoming = allMatches.filter(m => m.status !== 3);
+      const finished = allMatches.filter(m => m.status === 3);
+
+      // 第一步：筛选热门联赛（权重 > 5）
+      let hotMatches = upcoming.filter(m => (m.leagueWeight || 0) > HOT_THRESHOLD);
+
+      // 兜底：没有热门赛事时，取时间最近的10场（不限联赛）
+      if (hotMatches.length === 0 && upcoming.length > 0) {
+        console.log('[首页] 无热门赛事，启用兜底逻辑：取最近10场');
+        upcoming.sort((a, b) => Math.abs((a.timestamp || 0) - now) - Math.abs((b.timestamp || 0) - now));
+        hotMatches = upcoming.slice(0, 10);
+      }
+
+      // 第二步：排序 - 进行中优先，同状态按时间最近
+      hotMatches.sort((a, b) => {
+        if (a.isLive && !b.isLive) return -1;
+        if (!a.isLive && b.isLive) return 1;
+        const distA = Math.abs((a.timestamp || 0) - now);
+        const distB = Math.abs((b.timestamp || 0) - now);
+        return distA - distB;
+      });
+
+      // 第三步：近期完赛 — 按时间从近到远，取最多8场
+      finished.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      const recentFinished = finished.slice(0, 8);
+
+      console.log('[首页] 热门赛事数:', hotMatches.length, '近期完赛数:', recentFinished.length);
+      this.setData({
+        hotMatches: hotMatches.slice(0, 2),
+        recentFinished,
+        loading: false,
+        lastUpdateTime: fromCache ? '缓存数据' : '刚刚更新',
+        fromCache: fromCache,
+      });
+      return;
+    } catch (e) {
+      console.warn('[首页] 实时数据加载失败:', e.message, e.stack);
+      // 错误只记日志，不弹技术信息给用户
     }
+    // 空数据或失败，显示空状态
+    console.log('[首页] 无有效赛事数据');
+    this.setData({
+      hotMatches: [],
+      recentFinished: [],
+      loading: false,
+    });
   },
 
   /**
@@ -82,6 +185,9 @@ Page({
    */
   goMatchDetail(e) {
     const match = e.currentTarget.dataset.match;
+    const app = getApp();
+    app.globalData.matchCache = app.globalData.matchCache || {};
+    app.globalData.matchCache[match.id] = match;
     wx.navigateTo({
       url: `/pages/match-detail/match-detail?id=${match.id}`
     });
@@ -91,8 +197,13 @@ Page({
    * 跳转到全部比赛
    */
   goAllMatches() {
+    const now = new Date();
+    const from = new Date(now.getTime() - 14 * 86400000);
+    const to = new Date(now.getTime() + 7 * 86400000);
+    const fromStr = from.getFullYear() + '-' + String(from.getMonth()+1).padStart(2,'0') + '-' + String(from.getDate()).padStart(2,'0');
+    const toStr = to.getFullYear() + '-' + String(to.getMonth()+1).padStart(2,'0') + '-' + String(to.getDate()).padStart(2,'0');
     wx.navigateTo({
-      url: '/pages/match-list/match-list'
+      url: `/pages/match-list/match-list?from=${fromStr}&to=${toStr}`
     });
   },
 
@@ -108,19 +219,17 @@ Page({
       return;
     }
 
-    // 从所有比赛中筛选匹配项
-    const allMatches = [...this.data.hotMatches, ...this.data.moreMatches];
+    const allMatches = [...this.data.hotMatches, ...this.data.recentFinished, ...this.data.moreMatches];
     const suggestions = allMatches
       .filter(m => {
         const text = (m.homeName + m.awayName + m.leagueName).toLowerCase();
         return text.includes(keyword.toLowerCase());
       })
       .sort((a, b) => {
-        // 未开赛排前面，按时间从近到远
         if (a.status !== b.status) return a.status - b.status;
         return (a.timestamp || 0) - (b.timestamp || 0);
       })
-      .slice(0, 6); // 最多显示6条
+      .slice(0, 6);
 
     this.setData({ searchSuggestions: suggestions });
   },
@@ -147,53 +256,4 @@ Page({
     this.setData({ searchSuggestions: [] });
   },
 
-  /**
-   * 模拟比赛数据（开发期使用，后期删除）
-   */
-  getMockMatches() {
-    const leagues = [
-      { id: 1, name: '英超', logo: '' },
-      { id: 2, name: '西甲', logo: '' },
-      { id: 3, name: '意甲', logo: '' },
-      { id: 4, name: '法甲', logo: '' },
-      { id: 5, name: '德甲', logo: '' },
-      { id: 6, name: '欧冠', logo: '' },
-    ];
-    const teams = [
-      { name: '曼联', logo: '' }, { name: '利物浦', logo: '' },
-      { name: '曼城', logo: '' }, { name: '切尔西', logo: '' },
-      { name: '巴萨', logo: '' }, { name: '皇马', logo: '' },
-      { name: '拜仁', logo: '' }, { name: '多特', logo: '' },
-      { name: '国米', logo: '' }, { name: 'AC米兰', logo: '' },
-      { name: '巴黎', logo: '' }, { name: '马赛', logo: '' },
-    ];
-    const matches = [];
-    const now = new Date();
-    for (let i = 0; i < 10; i++) {
-      const time = new Date(now.getTime() + (i - 3) * 3600000 * 2);
-      const status = i < 2 ? 3 : (i === 3 ? 1 : 0);
-      const home = teams[i * 2 % teams.length];
-      const away = teams[(i * 2 + 1) % teams.length];
-      const league = leagues[i % leagues.length];
-      matches.push({
-        id: i + 1,
-        leagueId: league.id,
-        leagueName: league.name,
-        homeName: home.name,
-        homeLogo: home.logo || '/static/icons/default-team.png',
-        awayName: away.name,
-        awayLogo: away.logo || '/static/icons/default-team.png',
-        status: status,
-        statusText: formatMatchStatus(status, status === 1 ? 65 : 0),
-        statusClass: status === 1 ? 'live' : (status === 3 ? 'finished' : 'not-started'),
-        homeScore: status >= 1 ? Math.floor(Math.random() * 4) : null,
-        awayScore: status >= 1 ? Math.floor(Math.random() * 3) : null,
-        matchTime: formatMatchTime(time.toISOString(), 'full'),
-        timestamp: time.getTime(),
-        minute: status === 1 ? Math.floor(Math.random() * 90 + 1) : 0,
-        isLive: status === 1,
-      });
-    }
-    return matches;
-  },
 });
