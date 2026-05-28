@@ -60,7 +60,7 @@ const LEAGUE_WEIGHTS = [
   { keywords: ['K-League', 'K League', 'Korea', '韩职联', '韩职', '韩国职业联赛'], weight: 4 },
   { keywords: ['中甲', '中国足球甲级联赛'], weight: 4 },
   { keywords: ['中乙', '中国足球乙级联赛'], weight: 3 },
-  { keywords: ['英冠', ' Championship'], weight: 4 },
+  { keywords: ['英冠', 'Championship', 'EFL Championship'], weight: 4 },
   { keywords: ['英联杯', 'Carabao Cup', 'League Cup'], weight: 4 },
   { keywords: ['西乙', 'Segunda'], weight: 3 },
   { keywords: ['意乙', 'Serie B'], weight: 3 },

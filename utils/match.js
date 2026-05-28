@@ -70,7 +70,7 @@ function mapApiMatch(m, fallbackId) {
   const matchDate = m.match_date || m.fixture?.date || '';
   const matchTime = m.match_time || '00:00';
   const dateStr = matchDate ? (matchDate + 'T' + matchTime + ':00') : '';
-  const timestamp = dateStr ? new Date(dateStr.replace(' ', 'T')).getTime() : 0;
+  const timestamp = dateStr ? new Date(dateStr).getTime() : 0;
 
   // === 3. 联赛（强制中文） ===
   const rawLeagueName = m.league_name || m.league?.name || '';

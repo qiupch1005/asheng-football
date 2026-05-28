@@ -133,7 +133,6 @@ const ZH_NAME_MAP = {
 
   // === 苏超 ===
   'Scottish Premiership': '苏超',
-  'Scottish Premiership': '苏超',
 
   // === 比甲 ===
   'Belgian Pro League': '比甲',
@@ -199,7 +198,6 @@ const ZH_NAME_MAP = {
   // === 丹麦超 ===
   'Danish Superliga': '丹麦超',
   'Superliga': '丹麦超',
-  'Danish Superliga': '丹麦超',
 
   // === 芬超 ===
   'Veikkausliiga': '芬超',
