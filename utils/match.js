@@ -70,7 +70,7 @@ function mapApiMatch(m, fallbackId) {
   const matchDate = m.match_date || m.fixture?.date || '';
   const matchTime = m.match_time || '00:00';
   const dateStr = matchDate ? (matchDate + 'T' + matchTime + ':00') : '';
-  const timestamp = dateStr ? new Date(dateStr).getTime() : 0;
+  const timestamp = dateStr ? new Date(dateStr.replace(' ', 'T')).getTime() : 0;
 
   // === 3. 联赛（强制中文） ===
   const rawLeagueName = m.league_name || m.league?.name || '';
@@ -87,8 +87,8 @@ function mapApiMatch(m, fallbackId) {
     ? parseInt(rawAway) : (m.goals?.away ?? null);
 
   // === 5. 球队 ===
-  const homeName = m.match_hometeam_name || m.teams?.home?.name || '';
-  const awayName = m.match_awayteam_name || m.teams?.away?.name || '';
+  const homeName = m.match_hometeam_name || m.teams?.home?.name || '待定';
+  const awayName = m.match_awayteam_name || m.teams?.away?.name || '待定';
   const homeLogo = m.team_home_badge || m.teams?.home?.logo || '/static/icons/default-team.png';
   const awayLogo = m.team_away_badge || m.teams?.away?.logo || '/static/icons/default-team.png';
 

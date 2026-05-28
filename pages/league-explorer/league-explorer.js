@@ -66,8 +66,8 @@ Page({
         continentMap[continent] = { intercontinental: [], countries: {} };
       }
 
-      // 5) 真正的洲际赛事单独放，国家联赛归到国家下
-      if (isIC) {
+      // 4) 真正的洲际赛事单独放，国家联赛归到国家下
+      if (isIntercontinentalLeague(l.name, l.nameEn || l.name)) {
         continentMap[continent].intercontinental.push(l);
       } else {
         const country = l.country || '其他';
